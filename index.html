@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Triple-S">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#e3d7bd">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon-32.png">
+<title>Triple-S</title>
+<script>try{var t=localStorage.getItem('sss:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+@font-face{font-family:'Alegreya';font-style:normal;font-weight:400;font-display:swap;src:url(alegreya-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Alegreya';font-style:italic;font-weight:400;font-display:swap;src:url(alegreya-400-italic.woff2) format('woff2')}
+@font-face{font-family:'Alegreya';font-style:normal;font-weight:500;font-display:swap;src:url(alegreya-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Alegreya';font-style:normal;font-weight:700;font-display:swap;src:url(alegreya-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Alegreya';font-style:italic;font-weight:700;font-display:swap;src:url(alegreya-700-italic.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-style:normal;font-weight:400;font-display:swap;src:url(alegreya-sans-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-style:italic;font-weight:400;font-display:swap;src:url(alegreya-sans-400-italic.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-style:normal;font-weight:500;font-display:swap;src:url(alegreya-sans-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-style:normal;font-weight:700;font-display:swap;src:url(alegreya-sans-700-normal.woff2) format('woff2')}
+/* Sepia (default): rag paper, iron-gall ink, indigo, brass */
+:root{--desk:#e3d7bd;--paper:#ece2cb;--sheet:#f8f2e4;--ink:#2a2420;--faded:#6e6151;--rule:#cfbf9f;--hi:#efe4cb;--brass:#8f6a12;--onbrass:#fffaf0;--indigo:#33407c;--onind:#f8f2e4;--yes:#2c6a5b;--no:#8d3a32;--sel:#e7d4a4;color-scheme:light;
+--serif:"Alegreya",Georgia,"Iowan Old Style",serif;--sans:"Alegreya Sans","Avenir Next","Segoe UI",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+/* Lamplight: ink-blue night, warm paper-coloured text */
+:root[data-theme=dark]{--desk:#13151d;--paper:#191c27;--sheet:#1f2230;--ink:#ebe3cf;--faded:#a59d8a;--rule:#363a4c;--hi:#272b3a;--brass:#d8ad3f;--onbrass:#1a1508;--indigo:#5866b0;--onind:#fff;--yes:#74c2a7;--no:#e68b7f;--sel:#3b4266;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.45 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+::placeholder{color:var(--faded);opacity:.8}
+h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.1}
+p{margin:0}
+.mu{color:var(--faded)}.sm{font-size:14px}.mono{font-family:var(--mono);font-size:13px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* controls */
+.b{border:1px solid var(--rule);background:var(--sheet);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer;font-weight:500;line-height:1.2}
+.b:hover{background:var(--hi)}
+.b:disabled{opacity:.45;cursor:default}
+.b.pri{background:var(--indigo);border-color:var(--indigo);color:var(--onind)}
+.b.gold{background:var(--brass);border-color:var(--brass);color:var(--onbrass)}
+.b.ghost{background:none;border-color:transparent}
+.b.tiny{min-height:28px;padding:2px 8px;font-size:14px}
+.b.dng{color:var(--no)}
+input[type=text],input[type=number],select,textarea{border:1px solid var(--rule);background:var(--sheet);border-radius:8px;padding:6px 10px;min-height:36px;width:100%}
+textarea{resize:vertical;min-height:60px;line-height:1.4}
+label.l{display:block;font-size:13px;color:var(--faded);margin:6px 0 2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row.nw{flex-wrap:nowrap}
+.grow{flex:1}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--sheet)}
+.seg button{border:0;background:none;padding:6px 12px;min-height:34px;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--indigo);color:var(--onind)}
+
+/* top bar */
+.top{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--paper);border-bottom:1px solid var(--rule);padding-top:max(8px,env(safe-area-inset-top))}
+.brand{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:.01em;margin-right:4px}
+.brand span{color:var(--brass)}
+#camp{width:auto;max-width:240px}
+.sp{flex:1}
+#sv{font-size:13px}
+
+/* dashboard */
+.dash{display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr) minmax(320px,400px);height:calc(100% - var(--toph,54px));}
+.col{overflow-y:auto;padding:12px 14px 40px;scrollbar-gutter:stable}
+#play{border-right:1px solid var(--rule);background:var(--paper)}
+#ref{border-left:1px solid var(--rule);background:var(--paper)}
+#logcol{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:8px 12px 10px;margin-bottom:8px}
+.card h2{font-size:18px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.card h2 .sp{flex:1}
+.grades{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.grades.five{grid-template-columns:repeat(6,1fr)}
+.grades.five button{grid-column:span 2}.grades.five button.x{grid-column:span 3}
+.grades button{min-height:42px}
+
+/* result panel */
+#res{position:sticky;top:-12px;z-index:3;max-height:min(260px,34vh);overflow-y:auto;box-shadow:0 6px 12px -8px rgba(0,0,0,.25);border:2px solid var(--brass);background:var(--sheet);border-radius:12px;padding:10px 12px;margin-bottom:10px;min-height:64px}
+#res .ri{padding:4px 0}
+#res .ri+.ri{border-top:1px dashed var(--rule);margin-top:4px;padding-top:6px}
+#res .rh{font-size:14px;color:var(--faded)}
+#res .rr{font-family:var(--serif);font-size:22px;font-weight:700;line-height:1.15}
+#res .rd{font-size:14px}
+#res img{max-width:100%;max-height:170px;border-radius:8px;display:block;margin-top:6px;cursor:zoom-in}
+.yes{color:var(--yes)}.no{color:var(--no)}.tw{color:var(--brass)}
+
+/* state indicators */
+.state{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gauge{text-align:center}
+.gauge .lbl{font-size:13px;color:var(--faded)}
+.gauge .val{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1}
+.gauge .ctl{display:flex;justify-content:center;gap:6px;margin-top:4px}
+.die{display:inline-grid;place-items:center;width:50px;height:50px;border-radius:12px;background:var(--indigo);color:var(--onind)}
+.die.d6{background:#7a5a12}.die.d4{background:var(--no)}
+:root[data-theme=dark] .die.d6{background:#9c7616}
+.pips{display:flex;justify-content:center;gap:4px;margin-top:4px}
+.pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--brass)}
+.pips i.on{background:var(--brass)}
+.focus{font-size:14px;margin-top:6px}
+
+/* log */
+.loghead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.loghead h2{font-size:20px}
+#banner{margin:10px 16px 0;padding:8px 12px;border-left:4px solid var(--brass);background:var(--hi);border-radius:6px;font-size:15px}
+#log{flex:1;overflow-y:auto;padding:8px 16px 16px}
+#log:empty::before{content:"Rolls, draws and notes will appear here.";color:var(--faded);display:block;padding:20px 0}
+.le{position:relative;padding:6px 64px 6px 0;border-bottom:1px solid var(--hi)}
+.le .h{font-size:14px;color:var(--faded)}
+.le .r{font-weight:700}
+.le .dice{font-family:var(--mono);font-size:12.5px;color:var(--faded);margin-left:6px;white-space:nowrap}
+.le .phys{font-size:12px;color:var(--brass);margin-left:4px}
+.le .d{font-size:14.5px}
+.le .nt{font-style:italic;font-size:14.5px;margin-top:2px;padding-left:10px;border-left:2px solid var(--brass)}
+.le .acts{position:absolute;right:0;top:4px;display:flex;gap:2px;opacity:0;transition:opacity .15s}
+.le:hover .acts,.le:focus-within .acts{opacity:1}
+@media(hover:none){.le .acts{opacity:.6}}
+.le img.th{height:72px;border-radius:5px;display:block;margin-top:4px;cursor:zoom-in}
+.le.note .r{font-weight:400}
+.le.div{border:0;padding:14px 0 4px}
+.le.div .r{font-family:var(--serif);font-size:20px;color:var(--indigo)}
+:root[data-theme=dark] .le.div .r{color:#9aa6e6}
+.le.div.scene .r{font-size:17px;color:var(--ink)}
+.le.div .h{font-size:14px}
+.noteform{border-top:1px solid var(--rule);padding:8px 16px;background:var(--paper);display:flex;gap:8px;align-items:flex-end;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.noteform textarea{min-height:40px;height:40px}
+
+/* reference */
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--rule);background:var(--sheet);border-radius:999px;padding:4px 14px;min-height:32px;cursor:pointer;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--indigo);border-color:var(--indigo);color:var(--onind)}
+.tabs.sub button{font-size:14px;min-height:28px;padding:2px 12px}
+.item{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.item .row.top2{flex-wrap:nowrap}
+.item input.nm{font-weight:700}
+.thr{display:flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);margin-bottom:6px}
+.thr.focus{border-color:var(--brass);box-shadow:inset 3px 0 0 var(--brass)}
+.thr input{border:0;background:none;padding:2px 4px;min-height:30px}
+.star{border:0;background:none;cursor:pointer;font-size:18px;color:var(--faded);padding:0 2px}
+.thr.focus .star{color:var(--brass)}
+.x2{font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;background:none;cursor:pointer;padding:2px 6px;color:var(--faded)}
+.x2[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:var(--onbrass)}
+details.npc summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline}
+details.npc summary::-webkit-details-marker{display:none}
+details.npc summary::before{content:"▸";color:var(--faded)}
+details.npc[open] summary::before{content:"▾"}
+.segs{display:flex;gap:3px;flex-wrap:wrap;margin:6px 0}
+.segs button{width:30px;height:24px;border:1px solid var(--rule);background:var(--paper);border-radius:4px;cursor:pointer;padding:0}
+.segs button.on{background:var(--no);border-color:var(--no)}
+.segs.tr button.on{background:var(--yes);border-color:var(--yes)}
+.segs.tr button.half{background:linear-gradient(90deg,var(--yes) 50%,var(--paper) 50%)}
+.full{font-weight:700;color:var(--no)}
+.sec-h{display:flex;align-items:center;gap:8px;margin:12px 0 6px}
+.sec-h h3{font-size:17px}
+.empty{color:var(--faded);font-size:14px;padding:4px 0 8px}
+.rum{font-size:14px;margin:2px 0;padding-left:8px;border-left:2px solid var(--rule);display:flex;gap:4px;align-items:flex-start}
+.rum span{flex:1}
+
+/* decks */
+.dk-play{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:center;margin:8px 0}
+#pile{width:90px;aspect-ratio:5/7;border-radius:8px;border:0;padding:0;cursor:pointer;background:repeating-linear-gradient(45deg,#7a2a34 0 6px,#6a222b 6px 12px);outline:4px solid #f3ead9;outline-offset:-4px;overflow:hidden;box-shadow:0 3px 0 #efe6d6,0 6px 0 #bfae97,0 10px 18px rgba(0,0,0,.3)}
+#pile img{width:100%;height:100%;object-fit:cover;display:block}
+#pile:disabled{opacity:.35;cursor:default}
+#dkface img{max-width:100%;max-height:300px;border-radius:8px;display:block;cursor:zoom-in}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.strip img{height:64px;border-radius:4px;cursor:pointer}
+
+/* pad + dialogs */
+.modal{position:fixed;inset:0;background:rgba(20,16,12,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.modal.pad{z-index:30}
+.box{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px;width:min(520px,100%);max-height:calc(100vh - 32px);overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.box h2{font-size:21px;margin-bottom:4px}
+.padgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}
+.padgrid.n4{grid-template-columns:repeat(4,1fr)}.padgrid.n8{grid-template-columns:repeat(4,1fr)}
+.padgrid.n10{grid-template-columns:repeat(5,1fr)}.padgrid.n20{grid-template-columns:repeat(5,1fr)}
+.padgrid button{min-height:58px;font-size:24px;font-family:var(--serif);font-weight:700;border-radius:10px;border:1px solid var(--rule);background:var(--paper);cursor:pointer}
+.padgrid button:hover{background:var(--sel)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-height:38px;align-items:center}
+.chips .c{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--rule);border-radius:8px;padding:2px 10px;background:var(--paper)}
+.chips .c b{font-size:20px;font-family:var(--serif)}
+.chips .c small{font-size:11px;color:var(--faded)}
+.chips .c.cur{border:2px dashed var(--brass)}
+.foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.check{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.check input{width:20px;height:20px;margin-top:2px}
+#lb{position:fixed;inset:0;background:rgba(10,8,6,.9);display:grid;place-items:center;padding:16px;z-index:40;cursor:zoom-out}
+#lb img{max-width:100%;max-height:calc(100vh - 32px);border-radius:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--sheet);padding:10px 16px;border-radius:10px;z-index:50;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px)}
+#toast button{background:none;border:1px solid currentColor;color:inherit;border-radius:6px;padding:2px 10px;cursor:pointer}
+
+/* phone and narrow windows: one column with tabs */
+#tabbar{display:none}
+@media (max-width:999px){
+ body{overflow:hidden}
+ .dash{display:block;height:calc(100% - var(--toph,54px) - 58px)}
+ .dash>.col{height:100%;border:0}
+ .dash>.col:not(.on){display:none!important}
+ #logcol.on{display:flex}
+ #tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;height:calc(58px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid var(--rule);z-index:10}
+ #tabbar button{border:0;background:none;font-weight:700;font-size:16px;cursor:pointer;color:var(--faded)}
+ #tabbar button[aria-selected=true]{color:var(--indigo);box-shadow:inset 0 3px 0 var(--indigo)}
+ :root[data-theme=dark] #tabbar button[aria-selected=true]{color:#9aa6e6;box-shadow:inset 0 3px 0 #9aa6e6}
+ .top .hide-s{display:none}
+ #camp{max-width:150px}
+ .noteform{padding-bottom:8px}
+}
+@media (max-width:999px) and (min-width:600px){.dash>.col{padding-left:max(14px,8vw);padding-right:max(14px,8vw)}}
+</style></head><body>
+
+<header class="top" id="top">
+ <div class="brand">Triple<span>-</span>S</div>
+ <label class="vh" for="camp">Campaign</label><select id="camp"></select>
+ <button class="b tiny" id="campB" title="Campaigns, backups and earlier versions">Campaign ▾</button>
+ <span class="sp"></span>
+ <div class="seg" role="group" aria-label="Dice">
+  <button data-dice="app" aria-pressed="true">App dice</button><button data-dice="mine" aria-pressed="false">My dice</button>
+ </div>
+ <span id="sv" class="mu hide-s"></span>
+ <button class="b tiny" id="ver" title="Version">v1</button>
+ <button class="b tiny" id="setB" title="Settings">Settings</button>
+</header>
+
+<main class="dash" id="dash">
+<!-- PLAY -->
+<section class="col on" id="play" aria-label="Play">
+ <div id="res" aria-live="polite"><div class="ri"><div class="rh">Results show here</div><div class="rd mu">Ask the oracle, test a scene, or look for inspiration.</div></div></div>
+
+ <div class="card">
+  <h2>Oracle</h2>
+  <label class="vh" for="q">Question</label><input type="text" id="q" placeholder="Yes/no question (optional)" autocomplete="off">
+  <div class="grades" id="grades"></div>
+ </div>
+
+ <div class="card">
+  <h2>How?</h2>
+  <label class="vh" for="hq">What are you measuring</label><input type="text" id="hq" placeholder="How big, good, strong, many… (optional)" autocomplete="off">
+  <div class="grades">
+   <button class="b" data-how="low" title="2d6, keep the lower">Likely low</button>
+   <button class="b" data-how="even" title="1d6">Even</button>
+   <button class="b" data-how="high" title="2d6, keep the higher">Likely high</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>Scene <span class="sp"></span><span class="mu sm" id="scn"></span></h2>
+  <div class="state" style="margin-bottom:8px">
+   <div class="gauge">
+    <div class="lbl">Twist Die</div>
+    <div class="die" id="twd"><span class="val" id="twv">d8</span></div>
+    <div class="ctl"><button class="b tiny" id="twDown" title="Step the Twist Die down">−</button><button class="b tiny" id="twUp" title="Step the Twist Die up">+</button></div>
+   </div>
+   <div class="gauge">
+    <div class="lbl">Tension</div>
+    <div class="val" id="tnv">1</div>
+    <div class="pips" id="tnp"><i></i><i></i><i></i></div>
+    <div class="ctl"><button class="b tiny" id="tnDown" title="Lower Tension">−</button><button class="b tiny" id="tnUp" title="Raise Tension">+</button></div>
+   </div>
+  </div>
+
+  <label class="vh" for="pred">Prediction</label><input type="text" id="pred" placeholder="How do you expect the next scene to begin?" autocomplete="off">
+  <div class="row" style="margin-top:6px"><button class="b pri grow" id="sceneB">Start scene (Scene Test)</button></div>
+  <p class="sm mu" style="margin-top:8px">End scene, then adjust Tension:</p>
+  <div class="grades" style="margin-top:4px">
+   <button class="b tiny" data-end="1" title="Tension +1">Lost control</button>
+   <button class="b tiny" data-end="0">Steady</button>
+   <button class="b tiny" data-end="-1" title="Tension −1">Took control</button>
+  </div>
+  <p class="focus" id="focusLine"></p>
+ </div>
+
+ <div class="card">
+  <h2>Inspiration</h2>
+  <label class="vh" for="insp">Source</label><select id="insp"></select>
+  <div class="grades" id="inspBtns" style="grid-template-columns:1fr 1fr"></div>
+ </div>
+</section>
+
+<!-- LOG -->
+<section class="col" id="logcol" aria-label="Log">
+ <div class="loghead">
+  <h2 id="sessT">Session 1</h2><span class="sp"></span>
+  <button class="b tiny" id="newSess">New session</button>
+  <button class="b tiny" id="endSess">End session</button>
+  <button class="b tiny" id="expLog">Export log</button>
+ </div>
+ <div id="banner" hidden></div>
+ <div id="log" role="log"></div>
+ <form class="noteform" id="noteF">
+  <label class="vh" for="noteT">Note</label><textarea id="noteT" placeholder="Add a note… (Enter adds, Shift+Enter new line)"></textarea>
+  <button class="b pri" type="submit">Add</button>
+ </form>
+</section>
+
+<!-- REFERENCE -->
+<section class="col" id="ref" aria-label="Reference">
+ <div class="tabs" role="tablist" id="rtabs">
+  <button role="tab" data-rt="lists" aria-selected="true">Lists</button>
+  <button role="tab" data-rt="clocks" aria-selected="false">Clocks &amp; Tracks</button>
+  <button role="tab" data-rt="factions" aria-selected="false">Factions</button>
+  <button role="tab" data-rt="decks" aria-selected="false">Decks</button>
+ </div>
+ <div id="rbody"></div>
+</section>
+</main>
+
+<nav id="tabbar" role="tablist" aria-label="Panels">
+ <button role="tab" data-pt="play" aria-selected="true">Play</button>
+ <button role="tab" data-pt="logcol" aria-selected="false">Log</button>
+ <button role="tab" data-pt="ref" aria-selected="false">Reference</button>
+</nav>
+
+<div class="modal pad" id="pad" hidden></div>
+<div class="modal" id="dlg" hidden></div>
+<div id="lb" hidden></div>
+<div id="toast" hidden></div>
+<input type="file" id="impF" accept=".json,application/json" hidden>
+<input type="file" id="fdir" class="vh" webkitdirectory multiple tabindex="-1" aria-hidden="true">
+<input type="file" id="ffiles" class="vh" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+
+<script>
+'use strict';
+const VER=1;
+
+/* ================================================================
+   TABLES — edit wording here. Each list is in die order (1 first).
+   ================================================================ */
+const T={
+ yesno:['No, and…','No','No, but…','Yes, but…','Yes','Yes, and…'],
+ how:['Surprisingly lacking','Less than expected','About average','About average','More than expected','Extraordinary'],
+ subject:['A new NPC','An existing NPC','A group or faction','A physical event','An emotional shift','An object or clue'],
+ action:['Reveals a secret','Alters the location','Helps or hinders the hero','Creates or eases an obstacle','Changes a motive or goal','Advances or disrupts a plot'],
+ verbs:[
+  ['seek','oppose','deceive','study','ask','hide'],
+  ['communicate','move','replace','share','play','escape'],
+  ['harm','create','expand','desire','possess','overlook'],
+  ['reveal','command','explore','abandon','protect','multiply'],
+  ['take','challenge','betray','collect','improve','follow'],
+  ['assist','transform','uncover','control','block','reduce']],
+ nouns:[
+  ['need','allies','debt','shift','threat','home'],
+  ['community','history','offer','outcast','conflict','gift'],
+  ['plans','enemies','trap','memory','stranger','leader'],
+  ['knowledge','rumors','discovery','disguise','signal','name'],
+  ['plot','secret','spy','loss','path','map'],
+  ['equipment','faction','place','weapon','promise','respect']],
+ adjs:[
+  ['small','large','unique','faulty','foul','tricky'],
+  ['old','new','broken','wealthy','quiet','magnificent'],
+  ['ordinary','hidden','unhealthy','scarce','enduring','harsh'],
+  ['clean','unsavory','surprising','bright','weak','false'],
+  ['slow','cold','defiant','generous','busy','happy'],
+  ['strange','dignified','violent','dark','noisy','scary']],
+ // [highest roll, result]
+ build:[[1,'Skinny','L'],[2,'Skinny','D'],[4,'Slim','L'],[6,'Slim','D'],[10,'Average','L'],[14,'Average','D'],[16,'Stout','L'],[18,'Stout','D'],[19,'Heavy','L'],[20,'Heavy','D']],
+ gender:[[1,'Female, short'],[3,'Female, average height'],[4,'Female, tall'],[5,'Male, short'],[7,'Male, average height'],[8,'Male, tall']],
+ age:[[1,'Youth'],[3,'Young adult'],[7,'Adult'],[9,'Middle-aged'],[10,'Elderly']],
+ hairL:['white','gray','light blonde','medium blonde','light brown','light red'],
+ hairD:['medium brown','dark brown','dark red','black'],
+ moves:['Advances its agenda','Advances its agenda','Strikes a rival','Consolidates (recruits, protects itself, recovers)','Reacts to the character','An internal event (a betrayal, a crisis, a change of leader)'],
+ altered:'Begin the next most likely way, or change one element: the activity, the NPCs, a key object, or the location.'
+};
+const GR={ai:{t:'Almost impossible',n:3,k:'low'},u:{t:'Unlikely',n:2,k:'low'},e:{t:'50/50',n:1,k:''},l:{t:'Likely',n:2,k:'high'},ac:{t:'Almost certain',n:3,k:'high'}};
+const DIFF={easy:{t:'Easy',v:3},normal:{t:'Normal',v:2},hard:{t:'Hard',v:1},great:{t:'Great undertaking',v:.5}};
+
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function rnd(n){const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;let x;do{crypto.getRandomValues(a);x=a[0]}while(x>=lim);return x%n}
+const pick=a=>a[rnd(a.length)];
+const range=(tab,v)=>tab.find(r=>v<=r[0]);
+const coll=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+const pretty=n=>String(n).replace(/\.[^.]+$/,'').replace(/_+/g,' ').replace(/\s+/g,' ').trim();
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ================= storage =================
+   Campaigns: IndexedDB "triple-s" (kv: state, snaps: daily copies) + localStorage mirror.
+   Decks: IndexedDB "card-decks", the same library the Decks app uses. */
+const KEY='tripleS';
+const DB={db:null,open(name,ver,up){return new Promise(res=>{const tm=setTimeout(()=>res(null),4000);try{const r=indexedDB.open(name,ver);r.onupgradeneeded=()=>up(r.result);r.onsuccess=()=>{clearTimeout(tm);res(r.result)};r.onerror=r.onblocked=()=>{clearTimeout(tm);res(null)}}catch(e){clearTimeout(tm);res(null)}})},
+ req(db,s,mode,fn){return new Promise((res,rej)=>{try{const tx=db.transaction(s,mode),q=fn(tx.objectStore(s));tx.oncomplete=()=>res(q&&q.result);tx.onerror=tx.onabort=()=>rej(tx.error)}catch(e){rej(e)}})}};
+let sdb=null,ddb=null,S=null,C=null,tm=null;
+
+function blankCamp(name){return{id:uid(),name,created:Date.now(),twist:8,tension:1,session:1,scene:0,nextNote:'',
+ log:[{id:uid(),t:Date.now(),k:'session',r:'Session 1',h:new Date().toLocaleDateString()}],
+ npcsA:[],npcsC:[],places:[],threads:[],focus:null,clocks:[],tracks:[],factions:[]}}
+function norm(c){const b=blankCamp(c.name||'Campaign');for(const k in b)if(c[k]===undefined)c[k]=b[k];if(![8,6,4].includes(c.twist))c.twist=8;c.tension=Math.min(3,Math.max(1,+c.tension||1));return c}
+async function load(){
+ sdb=await DB.open('triple-s',1,d=>{if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('snaps'))d.createObjectStore('snaps')});
+ if(sdb){try{const j=await DB.req(sdb,'kv','readonly',o=>o.get('state'));if(j)S=JSON.parse(j)}catch(e){}}
+ if(!S)S=ls.get(KEY,null);
+ if(!S||!S.camps||!Object.keys(S.camps).length){const c=blankCamp('Campaign 1');S={cur:c.id,camps:{[c.id]:c}}}
+ S.set=Object.assign({dice:'app',five:false,insp:'spark',npcDeck:''},S.set||{});
+ for(const k in S.camps)norm(S.camps[k]);
+ if(!S.camps[S.cur])S.cur=Object.keys(S.camps)[0];
+ C=S.camps[S.cur];
+ if(sdb)snapDaily();
+}
+function save(){$('sv').textContent='Saving…';clearTimeout(tm);tm=setTimeout(persist,350)}
+async function persist(){clearTimeout(tm);if(!S)return;const j=JSON.stringify(S);let ok=false;
+ if(sdb){try{await DB.req(sdb,'kv','readwrite',o=>o.put(j,'state'));ok=true}catch(e){}}
+ try{localStorage.setItem(KEY,j);ok=true}catch(e){}
+ $('sv').textContent=ok?'Saved':'Could not save. Export a backup now.'}
+async function snapDaily(){try{const k=today(),keys=(await DB.req(sdb,'snaps','readonly',o=>o.getAllKeys())).sort();
+ if(!keys.includes(k))await DB.req(sdb,'snaps','readwrite',o=>o.put(JSON.stringify(S),k));
+ const all=(await DB.req(sdb,'snaps','readonly',o=>o.getAllKeys())).sort();
+ for(const old of all.slice(0,Math.max(0,all.length-14)))await DB.req(sdb,'snaps','readwrite',o=>o.delete(old))}catch(e){}}
+addEventListener('pagehide',()=>{if(tm)persist()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&tm)persist()});
+
+/* ================= dice =================
+   App dice: rolled here. My dice: a pad asks for each die you rolled. */
+let padRes=null;
+function roll(title,dice){
+ if(S.set.dice==='app')return Promise.resolve(dice.map(d=>rnd(d.s)+1));
+ return new Promise(res=>{padRes=res;openPad(title,dice)});
+}
+function openPad(title,dice){
+ const vals=[];const P=$('pad');
+ const draw=()=>{const i=vals.length,d=dice[Math.min(i,dice.length-1)],done=i>=dice.length;
+  P.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="padT"><h2 id="padT">${esc(title)}</h2>
+  <p class="mu sm">${done?'All dice entered. Press Done (or Enter).':`Enter ${esc(d.label||'the die')} (d${d.s})${dice.length>1?` · die ${i+1} of ${dice.length}`:''}`}</p>
+  <div class="chips">${dice.map((x,k)=>`<span class="c${k===i?' cur':''}"><b>${k<vals.length?vals[k]:'–'}</b><small>${esc(x.label||'d'+x.s)}</small></span>`).join('')}</div>
+  <div class="padgrid n${d.s}">${done?'':Array.from({length:d.s},(_,k)=>`<button data-pv="${k+1}">${k+1}</button>`).join('')}</div>
+  <div class="foot"><button class="b" data-pa="cancel">Cancel</button><button class="b" data-pa="undo" ${vals.length?'':'disabled'}>Undo</button><button class="b pri" data-pa="done" ${done?'':'disabled'}>Done</button></div></div>`;
+  const f=P.querySelector(done?'[data-pa=done]':'[data-pv]');if(f)f.focus()};
+ P._vals=vals;P._dice=dice;P._draw=draw;P.hidden=false;draw();
+}
+function closePad(v){const P=$('pad');P.hidden=true;P.innerHTML='';const r=padRes;padRes=null;if(r)r(v)}
+$('pad').addEventListener('click',e=>{const P=$('pad'),b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pv){if(P._vals.length<P._dice.length){P._vals.push(+b.dataset.pv);P._draw()}}
+ else if(b.dataset.pa==='undo'){P._vals.pop();P._draw()}
+ else if(b.dataset.pa==='cancel')closePad(null);
+ else if(b.dataset.pa==='done')closePad(P._vals.slice())});
+document.addEventListener('keydown',e=>{const P=$('pad');if(P.hidden)return;
+ const d=P._dice[Math.min(P._vals.length,P._dice.length-1)];
+ if(e.key==='Escape'){e.preventDefault();closePad(null)}
+ else if(e.key==='Enter'&&P._vals.length>=P._dice.length){e.preventDefault();closePad(P._vals.slice())}
+ else if(e.key==='Backspace'&&P._vals.length){e.preventDefault();P._vals.pop();P._draw()}
+ else if(/^[1-9]$/.test(e.key)&&d.s<=9&&+e.key<=d.s&&P._vals.length<P._dice.length){e.preventDefault();P._vals.push(+e.key);P._draw()}});
+const d6=(n,label)=>Array.from({length:n},(_,i)=>({s:6,label:label||(n>1?'d6 #'+(i+1):'d6')}));
+const keep=(v,k)=>k==='high'?Math.max(...v):k==='low'?Math.min(...v):v[0];
+const diceStr=(v,k)=>v.length>1&&k?`${v.join(', ')} → ${keep(v,k)}`:v.join(', ');
+
+/* ================= results + log ================= */
+let batch=[];
+async function act(fn){batch=[];try{await fn()}finally{renderState();persist()}}
+function show(it){batch.push(it);const R=$('res');
+ R.innerHTML=batch.map((x,i)=>`<div class="ri">${x.h?`<div class="rh">${esc(x.h)}${x.dice?` <span class="mono">· ${esc(x.dice)}</span>`:''}</div>`:''}
+  <div class="rr ${x.tone||''}">${esc(x.r)}</div>${x.d?`<div class="rd">${esc(x.d).replace(/\n/g,'<br>')}</div>`:''}
+  ${x.img?`<img src="${x.img}" alt="${esc(x.r)}">`:''}
+  ${x.btns?`<div class="row" style="margin-top:6px">${x.btns.map((b,j)=>`<button class="b tiny gold" data-rb="${i}:${j}">${esc(b.t)}</button>`).join('')}</div>`:''}</div>`).join('');
+}
+$('res').addEventListener('click',e=>{const b=e.target.closest('[data-rb]');if(b){const[i,j]=b.dataset.rb.split(':').map(Number);const f=batch[i]&&batch[i].btns&&batch[i].btns[j];if(f)f.fn();return}
+ const im=e.target.closest('img');if(im)lightbox(im.src,im.alt)});
+function log(e,quiet,btns){const img=e.img;delete e.img;e.id=uid();e.t=Date.now();if(e.dice&&S.set.dice==='mine')e.phys=true;C.log.push(e);save();renderLog(true);if(!quiet)show(Object.assign({},e,{img,btns}));return e}
+
+/* ================= oracle ================= */
+async function oracle(g,q,pre){
+ const G=GR[g];const v=await roll(`${G.t}: roll ${G.n}d6${G.k?`, keep the ${G.k==='high'?'higher':'lower'}`:''}`,d6(G.n));
+ if(!v)return null;const k=keep(v,G.k);
+ log({k:'oracle',h:`${pre?pre+' · ':''}${q?q+' · ':''}${G.t}`,q:q||'',g:G.t,r:T.yesno[k-1],dice:diceStr(v,G.k),tone:k>=4?'yes':'no'});
+ if(k===1||k===6)await twistDie();
+ return k;
+}
+async function twistDie(){
+ const s=C.twist;const v=await roll(`Extreme result: roll the Twist Die (d${s})`,[{s,label:'Twist Die'}]);
+ if(!v)return;const x=v[0];
+ if(x<=2){
+  if(s===4){C.twist=8;log({k:'twistdie',h:`Twist Die d${s}`,r:'Twist!',dice:String(x),tone:'tw',d:'Twist Die resets to d8.'});renderState();await twist();return}
+  C.twist=s===8?6:4;log({k:'twistdie',h:`Twist Die d${s}`,r:`Steps down to d${C.twist}`,dice:String(x),tone:'tw'});
+ }else log({k:'twistdie',h:`Twist Die d${s}`,r:'Holds',dice:String(x)});
+ renderState();
+}
+// step the Twist Die down n times; returns true if it went past the d4
+function stepTwist(n){const ch=[8,6,4],p=ch.indexOf(C.twist)+n;if(p>=3){C.twist=8;return true}C.twist=ch[p];return false}
+function weighted(list){const pool=[];list.forEach(x=>{pool.push(x);if(x.w===2)pool.push(x)});return pool.length?pick(pool):null}
+async function twist(){
+ const v=await roll('Twist: roll Subject and Action',[{s:6,label:'Subject'},{s:6,label:'Action'}]);
+ if(!v)return;const extra=[],btns=[];
+ if(v[0]===2){const n=C.npcsA.length?pick(C.npcsA):null;extra.push(n?`Existing NPC (rolled from Adventure list): ${n.name||'unnamed'}`:'Adventure NPC list is empty: choose someone the character has met.')}
+ if(v[1]===6){const t=weighted(C.threads.filter(x=>!x.dormant&&x.text.trim()));extra.push(t?`Thread (rolled): ${t.text}`:'No active threads: the plot is whatever is most pressing.')}
+ if(v[0]===3&&C.factions.length)btns.push({t:'Run a faction turn',fn:()=>factionTurn()});
+ log({k:'twist',h:'Twist',r:`${T.subject[v[0]-1]} · ${T.action[v[1]-1]}`,dice:v.join(', '),tone:'tw',d:extra.join('\n')},false,btns.length?btns:null);
+}
+
+/* ================= how ================= */
+async function how(mode,q){
+ const k0={low:'low',even:'',high:'high'}[mode],n=k0?2:1;
+ const v=await roll(`How? roll ${n}d6${k0?`, keep the ${k0==='high'?'higher':'lower'}`:''}`,d6(n));if(!v)return;
+ const k=keep(v,k0);
+ log({k:'how',h:`${q?q+' · ':''}How? (${mode==='even'?'even':'likely '+mode})`,r:T.how[k-1],dice:diceStr(v,k0)});
+}
+
+/* ================= scenes ================= */
+async function startScene(pred){
+ const v=await roll(`Scene Test: roll 1d6 against Tension ${C.tension}`,d6(1));if(!v)return;
+ C.scene++;log({k:'scene',r:`Scene ${C.scene}`,h:pred?`Predicted: ${pred}`:''},true);
+ const x=v[0];
+ if(x>C.tension){log({k:'scenetest',h:`Scene Test vs Tension ${C.tension}`,r:'Begins as predicted',dice:String(x),tone:'yes',d:pred||''})}
+ else{const from=C.twist,tw=stepTwist(x);
+  if(tw){log({k:'scenetest',h:`Scene Test vs Tension ${C.tension}`,r:'Twist instead!',dice:String(x),tone:'tw',d:`Twist Die stepped down ${x} from d${from} past the d4; resets to d8.`});renderState();await twist()}
+  else log({k:'scenetest',h:`Scene Test vs Tension ${C.tension}`,r:'Altered',dice:String(x),tone:'no',d:`${T.altered}\nTwist Die d${from} → d${C.twist}.`})}
+ $('pred').value='';
+}
+function endScene(dt){const a=C.tension;C.tension=Math.min(3,Math.max(1,a+dt));
+ log({k:'endscene',h:`End of scene ${C.scene||''}`.trim(),r:dt>0?'Lost control':dt<0?'Took control back':'Held steady',d:`Tension ${a} → ${C.tension}. Update your lists. What's the most logical next scene?`});
+}
+
+/* ================= inspiration ================= */
+async function spark(kind){
+ const a=kind==='action'?['verbs','Verb']:['adjs','Adjective'];
+ const v=await roll(kind==='action'?'Spark: verb + noun':'Spark: adjective + noun',[{s:6,label:a[1]+' row'},{s:6,label:a[1]+' col'},{s:6,label:'Noun row'},{s:6,label:'Noun col'}]);if(!v)return;
+ log({k:'spark',h:kind==='action'?'Spark · Action':'Spark · Description',r:`${T[a[0]][v[0]-1][v[1]-1]} · ${T.nouns[v[2]-1][v[3]-1]}`,dice:v.join(', ')});
+}
+
+/* ================= NPC appearance ================= */
+async function appearance(){
+ const v=await roll('NPC appearance',[{s:20,label:'Build / hair'},{s:8,label:'Gender / height'},{s:10,label:'Age'}]);if(!v)return null;
+ const b=range(T.build,v[0]),hair=pick(b[2]==='L'?T.hairL:T.hairD);
+ return{text:`${b[1]} build, ${hair} hair · ${range(T.gender,v[1])[1]} · ${range(T.age,v[2])[1]}`,dice:v.join(', ')};
+}
+
+/* ================= faction turn ================= */
+function factionTurn(fid){
+ if(!C.factions.length){toast('Add a faction first (Reference → Factions).');return}
+ let f=C.factions.find(x=>x.id===fid)||C.factions[0],move=null,done=false;
+ const D=$('dlg');
+ const draw=()=>{D.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>Faction turn</h2>
+  <label class="l" for="ftF">Faction</label><select id="ftF">${C.factions.map(x=>`<option value="${x.id}" ${x.id===f.id?'selected':''}>${esc(x.name||'Unnamed faction')} (strength ${x.strength})</option>`).join('')}</select>
+  <label class="l">1. Move</label>
+  <div class="row"><select id="ftM" class="grow"><option value="">Choose by agenda, or roll…</option>${T.moves.map((m,i)=>i===1?'':`<option ${move===m?'selected':''}>${esc(m)}</option>`).join('')}</select><button class="b" id="ftR">Roll d6</button></div>
+  ${f.agenda?`<p class="sm mu" style="margin-top:4px">Agenda: ${esc(f.agenda)}</p>`:''}
+  <label class="l">2. Resolve: how strong is the obstacle?</label>
+  <div class="grades"><button class="b" data-fo="u" ${move?'':'disabled'}>Stronger · Unlikely</button><button class="b" data-fo="e" ${move?'':'disabled'}>Equal · 50/50</button><button class="b" data-fo="l" ${move?'':'disabled'}>Weaker · Likely</button></div>
+  <label class="l">3. Consequences</label>
+  <div class="row"><span class="sm">Strength ${f.strength}</span><button class="b tiny" data-fs="-1">−1</button><button class="b tiny" data-fs="1">+1</button>
+   <span class="sp"></span><span class="sm">Agenda clock ${f.cf||0}/${f.cs||4}</span><button class="b tiny" data-fc="1">Fill 1</button></div>
+  <label class="l">4. Make something visible (adds a rumor to a place)</label>
+  ${C.places.length?`<div class="row nw"><select id="ftP" style="width:40%">${C.places.map(p=>`<option value="${p.id}">${esc(p.name||'Unnamed place')}</option>`).join('')}</select><input type="text" id="ftT" placeholder="Rumor, news, a new face…"><button class="b" id="ftA">Add</button></div>`:'<p class="sm mu">Add a place in Lists to record rumors there.</p>'}
+  <div class="foot"><button class="b pri" id="ftX">Done</button></div></div>`};
+ D.onclick=async e=>{const b=e.target.closest('button');if(e.target===D){close();return}if(!b)return;
+  if(b.id==='ftX'){close();return}
+  if(b.id==='ftR'){const v=await roll('Faction move',d6(1));if(v){move=T.moves[v[0]-1];log({k:'faction',h:`${f.name||'Faction'} · move`,r:move,dice:String(v[0])},true);draw()}return}
+  if(b.dataset.fo){D.hidden=true;await act(()=>oracle(b.dataset.fo,move,f.name||'Faction'));D.hidden=false;draw();return}
+  if(b.dataset.fs){f.strength=Math.min(5,Math.max(1,f.strength+ +b.dataset.fs));save();renderRef();draw();return}
+  if(b.dataset.fc){f.cf=Math.min(f.cs||4,(f.cf||0)+1);if(f.cf>=(f.cs||4))log({k:'clock',h:`${f.name||'Faction'} agenda`,r:'Agenda clock full',tone:'no',d:f.agenda||''},true);save();renderRef();draw();return}
+  if(b.id==='ftA'){const t=$('ftT').value.trim(),p=C.places.find(x=>x.id===$('ftP').value);if(t&&p){p.rumors.push({id:uid(),t});log({k:'rumor',h:`Rumor at ${p.name||'a place'}`,r:t},true);save();renderRef();$('ftT').value='';toast('Rumor added to '+(p.name||'place'))}return}};
+ D.onchange=e=>{if(e.target.id==='ftF'){f=C.factions.find(x=>x.id===e.target.value);draw()}if(e.target.id==='ftM'){move=e.target.value||null;if(move)log({k:'faction',h:`${f.name||'Faction'} · move`,r:move},true);draw()}};
+ const close=()=>{D.hidden=true;D.innerHTML='';D.onclick=D.onchange=null;renderState()};
+ draw();D.hidden=false;
+}
+
+/* ================= decks (shared library with the Decks app) ================= */
+let decks=[],dkUrls={},dkBack={},dkCur=null;
+const IMG=/\.(png|jpe?g|webp|gif|avif|heic)$/i,BACK=/(^|[\s_-])(card[\s_-]*)?backs?$/i;
+async function openDecks(){ddb=await DB.open('card-decks',1,d=>{if(!d.objectStoreNames.contains('decks'))d.createObjectStore('decks',{keyPath:'id'})});
+ if(ddb){try{decks=await DB.req(ddb,'decks','readonly',o=>o.getAll())||[]}catch(e){decks=[]}}decks.sort((a,b)=>coll.compare(a.name,b.name))}
+function urlsFor(d){if(!dkUrls[d.id]){dkUrls[d.id]=d.cards.map(c=>URL.createObjectURL(c.blob));dkBack[d.id]=d.back?URL.createObjectURL(d.back):null}return dkUrls[d.id]}
+function dkState(d){let st=ls.get('sss:deck:'+d.id,null);const n=d.cards.length;
+ if(!st||!Array.isArray(st.order)||st.order.length!==n||!Array.isArray(st.drawn)||st.drawn.length>n){st=shuffled(n)}return st}
+function shuffled(n){const o=[...Array(n).keys()];for(let i=o.length-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}return{order:o,drawn:[]}}
+function drawCard(id,why){const d=decks.find(x=>x.id===id);if(!d){toast('That deck is not on this device. Import it under Reference → Decks.');return null}
+ let st=dkState(d);if(st.drawn.length>=st.order.length){st=shuffled(d.cards.length);toast(d.name+' reshuffled')}
+ const i=st.order[st.drawn.length];st.drawn.push(i);ls.set('sss:deck:'+d.id,st);
+ const u=urlsFor(d)[i],nm=d.cards[i].name;
+ log({k:'card',h:`${why?why+' · ':''}${d.name}`,r:pretty(nm),card:{d:d.id,n:nm},img:u});
+ if(rt==='decks')renderRef();return u}
+function cardUrl(card){const d=decks.find(x=>x.id===card.d);if(!d)return null;const i=d.cards.findIndex(c=>c.name===card.n);return i<0?null:urlsFor(d)[i]}
+async function importDecks(list,fallback){
+ const files=[...list].filter(f=>IMG.test(f.name)&&!f.name.startsWith('.'));if(!files.length){toast('No card images found in that selection.');return}
+ const groups=new Map();for(const f of files){const p=(f.webkitRelativePath||'').split('/');p.pop();const k=p.join('/');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(f)}
+ const added=[];
+ for(const[k,fs]of groups){const name=(k?k.split('/').pop():'')||fallback||('Deck '+(decks.length+1));
+  const backF=fs.find(f=>BACK.test(f.name.replace(/\.[^.]+$/,''))),cf=fs.filter(f=>f!==backF).sort((a,b)=>coll.compare(a.name,b.name));if(!cf.length)continue;
+  toast(`Importing ${name} (${cf.length} cards)…`);
+  const blob=async f=>new Blob([await f.arrayBuffer()],{type:f.type||'image/png'});
+  const d={id:'d:'+name.toLowerCase(),name,cards:[],back:backF?await blob(backF):null};for(const f of cf)d.cards.push({name:f.name,blob:await blob(f)});
+  if(ddb){try{await DB.req(ddb,'decks','readwrite',o=>o.put(d))}catch(e){toast('Could not store '+name+' in this browser.')}}
+  if(dkUrls[d.id]){dkUrls[d.id].forEach(u=>URL.revokeObjectURL(u));delete dkUrls[d.id]}
+  decks=decks.filter(x=>x.id!==d.id);decks.push(d);ls.del('sss:deck:'+d.id);added.push(d)}
+ decks.sort((a,b)=>coll.compare(a.name,b.name));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ if(added.length){dkCur=added[0].id;toast('Imported '+added.map(a=>`${a.name} (${a.cards.length})`).join(', '))}
+ renderInsp();renderRef();
+}
+async function removeDeck(id){if(ddb){try{await DB.req(ddb,'decks','readwrite',o=>o.delete(id))}catch(e){}}decks=decks.filter(x=>x.id!==id);ls.del('sss:deck:'+id);if(dkCur===id)dkCur=null;if(S.set.insp===id)S.set.insp='spark';save();renderInsp();renderRef()}
+
+/* ================= rendering ================= */
+function renderState(){
+ $('twv').textContent='d'+C.twist;$('twd').className='die d'+C.twist;
+ $('tnv').textContent=C.tension;[...$('tnp').children].forEach((p,i)=>p.classList.toggle('on',i<C.tension));
+ $('scn').textContent=C.scene?`last: scene ${C.scene}`:'';
+ $('sessT').textContent='Session '+C.session;
+ const f=C.threads.find(t=>t.id===C.focus);$('focusLine').innerHTML=f?`<span class="mu">Focus:</span> ${esc(f.text)}`:'';
+ const ban=$('banner');ban.hidden=!C.nextNote;ban.innerHTML=C.nextNote?`<b>Note for next time:</b> ${esc(C.nextNote)}`:'';
+ renderGrades();
+}
+function renderGrades(){const ks=S.set.five?['ai','u','e','l','ac']:['u','e','l'];
+ const g=$('grades');g.className='grades'+(S.set.five?' five':'');
+ const order=S.set.five?['u','e','l','ai','ac']:ks;
+ g.innerHTML=order.map(k=>`<button class="b${k==='e'?' pri':''}${k.length>1?' x':''}" data-g="${k}" title="${GR[k].n}d6${GR[k].k?' keep '+(GR[k].k==='high'?'higher':'lower'):''}">${GR[k].t}</button>`).join('');}
+function renderHeader(){
+ $('camp').innerHTML=Object.values(S.camps).sort((a,b)=>a.created-b.created).map(c=>`<option value="${c.id}" ${c.id===S.cur?'selected':''}>${esc(c.name)}</option>`).join('');
+ document.querySelectorAll('[data-dice]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dice===S.set.dice));
+ document.documentElement.style.setProperty('--toph',$('top').offsetHeight+'px');
+}
+function renderInsp(){
+ if(S.set.insp!=='spark'&&!decks.some(d=>d.id===S.set.insp))S.set.insp='spark';
+ $('insp').innerHTML=`<option value="spark">Spark tables</option>`+decks.map(d=>`<option value="${esc(d.id)}">Deck: ${esc(d.name)}</option>`).join('');
+ $('insp').value=S.set.insp;
+ $('inspBtns').innerHTML=S.set.insp==='spark'?`<button class="b" data-sp="action" title="Verb + noun">Action</button><button class="b" data-sp="desc" title="Adjective + noun">Description</button>`
+  :`<button class="b" data-dr="${esc(S.set.insp)}" style="grid-column:1/-1">Draw a card</button>`;
+}
+function entryHTML(e){
+ if(e.k==='session'||e.k==='scene')return`<div class="le div ${e.k}" data-e="${e.id}"><div class="r">${esc(e.r)}</div>${e.h?`<div class="h">${esc(e.h)}</div>`:''}${e.note?`<div class="nt">${esc(e.note)}</div>`:''}<div class="acts">${acts(e)}</div></div>`;
+ const img=e.card?cardUrl(e.card):null;
+ return`<div class="le${e.k==='note'?' note':''}" data-e="${e.id}">${e.h?`<div class="h">${esc(e.h)}</div>`:''}
+ <div><span class="r ${e.tone||''}">${esc(e.r)}</span>${e.dice?`<span class="dice">${esc(e.dice)}</span>`:''}${e.phys?'<span class="phys" title="Rolled with your own dice">●</span>':''}</div>
+ ${e.d?`<div class="d">${esc(e.d).replace(/\n/g,'<br>')}</div>`:''}${img?`<img class="th" src="${img}" alt="${esc(e.r)}">`:''}
+ ${e.note?`<div class="nt">${esc(e.note)}</div>`:''}<div class="acts">${acts(e)}</div></div>`}
+const acts=e=>`<button class="b tiny ghost" data-ln="${e.id}" title="Add or edit a note">Note</button><button class="b tiny ghost" data-ld="${e.id}" title="Delete entry">×</button>`;
+function renderLog(scroll){const L=$('log');const near=L.scrollHeight-L.scrollTop-L.clientHeight<120;
+ L.innerHTML=C.log.map(entryHTML).join('');if(scroll||near)L.scrollTop=L.scrollHeight}
+
+let rt='lists',lsub='threads',npcTab='A';
+function renderRef(){
+ document.querySelectorAll('[data-rt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.rt===rt));
+ const B=$('rbody');const fo=document.activeElement&&B.contains(document.activeElement)?document.activeElement:null;
+ const fk=fo&&fo.dataset.f?`[data-l="${fo.dataset.l}"][data-i="${fo.dataset.i}"][data-f="${fo.dataset.f}"]`:null;
+ B.innerHTML=rt==='lists'?listsHTML():rt==='clocks'?clocksHTML():rt==='factions'?factionsHTML():decksHTML();
+ if(fk){const n=B.querySelector(fk);if(n)n.focus()}
+}
+const fld=(l,i,f,v,ph,cls)=>`<input type="text" data-l="${l}" data-i="${i}" data-f="${f}" value="${esc(v)}" placeholder="${esc(ph)}" class="${cls||''}" autocomplete="off">`;
+const area=(l,i,f,v,ph)=>`<textarea data-l="${l}" data-i="${i}" data-f="${f}" placeholder="${esc(ph)}" rows="2">${esc(v)}</textarea>`;
+function listsHTML(){
+ const sub=`<div class="tabs sub">${[['threads','Threads'],['npcs','NPCs'],['places','Places']].map(([k,t])=>`<button data-ls="${k}" aria-selected="${lsub===k}">${t}</button>`).join('')}</div>`;
+ if(lsub==='threads'){const act=C.threads.filter(t=>!t.dormant),dor=C.threads.filter(t=>t.dormant);
+  const row=t=>`<div class="thr${C.focus===t.id?' focus':''}"><button class="star" data-tf="${t.id}" title="Current focus">${C.focus===t.id?'★':'☆'}</button>
+   <input type="text" class="grow" data-l="threads" data-i="${t.id}" data-f="text" value="${esc(t.text)}" placeholder="Write it as a question" autocomplete="off">
+   <button class="x2" data-tw="${t.id}" aria-pressed="${t.w===2}" title="Central thread: counts twice when rolled">×2</button>
+   <button class="b tiny ghost" data-td="${t.id}" title="${t.dormant?'Wake':'Make dormant'}">${t.dormant?'Wake':'Sleep'}</button>
+   <button class="b tiny ghost dng" data-del="threads:${t.id}" title="Delete">×</button></div>`;
+  return sub+`<div class="sec-h"><h3>Threads</h3><span class="mu sm">${act.length} active${act.length>6?' · keep to five or six':''}</span><span class="sp grow"></span><button class="b tiny" data-roll="thread">Roll</button><button class="b tiny pri" data-add="threads">Add</button></div>
+  ${act.length?act.map(row).join(''):'<p class="empty">Unanswered questions, open threats, goals in progress.</p>'}
+  ${dor.length?`<div class="sec-h"><h3>Dormant</h3></div>${dor.map(row).join('')}`:''}`}
+ if(lsub==='npcs'){const L=npcTab==='A'?C.npcsA:C.npcsC,ln=npcTab==='A'?'npcsA':'npcsC';
+  return sub+`<div class="tabs sub"><button data-nt="A" aria-selected="${npcTab==='A'}">Adventure (${C.npcsA.length})</button><button data-nt="C" aria-selected="${npcTab==='C'}">Campaign (${C.npcsC.length})</button></div>
+  <div class="sec-h"><span class="mu sm">${npcTab==='A'?'This adventure; twenty is plenty.':'Those who matter beyond one adventure.'}</span><span class="sp grow"></span><button class="b tiny" data-roll="${ln}">Roll</button><button class="b tiny pri" data-add="${ln}">New NPC</button></div>
+  ${L.length?L.slice().reverse().map(n=>npcHTML(n,ln)).join(''):'<p class="empty">No NPCs yet.</p>'}`}
+ return sub+`<div class="sec-h"><h3>Places</h3><span class="sp grow"></span><button class="b tiny pri" data-add="places">Add</button></div>
+ ${C.places.length?C.places.slice().reverse().map(p=>`<div class="item"><div class="row top2">${fld('places',p.id,'name',p.name,'Place name','nm grow')}<button class="b tiny ghost dng" data-del="places:${p.id}">×</button></div>
+  ${area('places',p.id,'notes',p.notes,'Useful details')}
+  <label class="l">Rumors</label>${p.rumors.map(r=>`<div class="rum"><span>${esc(r.t)}</span><button class="b tiny ghost dng" data-rd="${p.id}:${r.id}">×</button></div>`).join('')||'<p class="empty">None yet.</p>'}
+  <form class="row nw" data-ra="${p.id}"><input type="text" placeholder="Add a rumor" autocomplete="off"><button class="b tiny">Add</button></form></div>`).join(''):'<p class="empty">Places visited, with the details that might come in useful.</p>'}`}
+function npcHTML(n,ln){const o=openNpc.has(n.id);
+ return`<details class="item npc" data-npc="${n.id}" ${o?'open':''}><summary><b>${esc(n.name||'Unnamed')}</b><span class="mu sm">${esc(n.concept)}</span></summary>
+ <label class="l">Name</label>${fld(ln,n.id,'name',n.name,'Evocative, fits the setting','nm')}
+ <label class="l">Concept</label>${fld(ln,n.id,'concept',n.concept,'Job, role, a particular ability')}
+ <label class="l">Appearance</label><div class="row nw">${fld(ln,n.id,'look',n.look,'Roll or describe','grow')}<button class="b tiny" data-app="${ln}:${n.id}">Roll</button></div>
+ <label class="l">Traits</label><div class="row nw">${fld(ln,n.id,'traits',n.traits,'Physical, character, flaw','grow')}${decks.length?`<button class="b tiny" data-ncard="Traits" title="Draw a card from the chosen deck">Card</button>`:''}</div>
+ <label class="l">Goal</label><div class="row nw">${fld(ln,n.id,'goal',n.goal,'What they are trying to get','grow')}${decks.length?`<button class="b tiny" data-ncard="Stakes" title="Draw a card from the chosen deck">Card</button>`:''}</div>
+ <label class="l">Motivation</label>${fld(ln,n.id,'motive',n.motive,'Why they want it')}
+ <label class="l">Nemesis</label>${fld(ln,n.id,'nemesis',n.nemesis,'Who or what stands in their way')}
+ <label class="l">Agenda (important NPCs)</label>${fld(ln,n.id,'agenda',n.agenda,'Next concrete step toward the goal')}
+ <label class="l">Resources (important NPCs)</label>${fld(ln,n.id,'res',n.res,'Money, allies, information, favors')}
+ <label class="l">Notes</label>${area(ln,n.id,'notes',n.notes,'')}
+ <div class="row" style="margin-top:8px">${ln==='npcsA'?`<button class="b tiny" data-pro="${n.id}">Promote to Campaign</button>`:`<button class="b tiny" data-dem="${n.id}">Back to Adventure</button>`}<span class="sp grow"></span><button class="b tiny dng" data-del="${ln}:${n.id}">Delete</button></div></details>`}
+const openNpc=new Set();
+function segs(n,f,attr,cls){return`<div class="segs ${cls||''}">${Array.from({length:n},(_,k)=>`<button ${attr}="${k+1}" class="${k<f?'on':''}" aria-label="Segment ${k+1}"></button>`).join('')}</div>`}
+function trackOdds(t){const f=t.boxes/10;return f>=.75?'l':f>=.5?'e':'u'}
+function clocksHTML(){
+ return`<div class="sec-h"><h3>Clocks</h3><span class="mu sm">Threats and deadlines</span><span class="sp grow"></span><button class="b tiny pri" data-add="clocks">Add</button></div>
+ ${C.clocks.length?C.clocks.map(c=>`<div class="item" data-ck="${c.id}"><div class="row top2">${fld('clocks',c.id,'name',c.name,'What is coming?','nm grow')}
+  <select data-l="clocks" data-i="${c.id}" data-f="size" data-num style="width:76px">${[4,6,8].map(n=>`<option ${c.size===n?'selected':''}>${n}</option>`).join('')}</select><button class="b tiny ghost dng" data-del="clocks:${c.id}">×</button></div>
+  ${segs(c.size,c.filled,'data-cs')}${c.filled>=c.size?'<span class="full">Full: the threat has arrived.</span>':''}</div>`).join(''):'<p class="empty">Four segments for something close, eight for something distant.</p>'}
+ <div class="sec-h"><h3>Progress tracks</h3><span class="sp grow"></span><button class="b tiny pri" data-add="tracks">Add</button></div>
+ ${C.tracks.length?C.tracks.map(t=>{const g=trackOdds(t);return`<div class="item" data-tk="${t.id}"><div class="row top2">${fld('tracks',t.id,'name',t.name,'What is being built?','nm grow')}<button class="b tiny ghost dng" data-del="tracks:${t.id}">×</button></div>
+  <div class="row" style="margin-top:6px"><select data-l="tracks" data-i="${t.id}" data-f="diff" style="width:auto">${Object.entries(DIFF).map(([k,d])=>`<option value="${k}" ${t.diff===k?'selected':''}>${d.t} (${d.v===.5?'½':d.v} per step)</option>`).join('')}</select>
+  <span class="mu sm">${t.boxes%1?t.boxes.toFixed(1):t.boxes}/10</span></div>
+  <div class="segs tr">${Array.from({length:10},(_,k)=>`<button data-ts="${k+1}" class="${t.boxes>=k+1?'on':t.boxes>k?'half':''}" aria-label="Box ${k+1}"></button>`).join('')}</div>
+  <div class="row"><button class="b tiny" data-tp="1">Mark progress</button><button class="b tiny" data-tp="-1">Undo step</button><span class="sp grow"></span><button class="b tiny gold" data-tc="${t.id}">Conclude (${GR[g].t})</button></div></div>`}).join(''):'<p class="empty">Ten boxes; each concrete, successful step fills some.</p>'}`}
+function factionsHTML(){
+ return`<div class="sec-h"><h3>Factions</h3><span class="mu sm">Three or four per region</span><span class="sp grow"></span><button class="b tiny" data-ft="">Faction turn</button><button class="b tiny pri" data-add="factions">Add</button></div>
+ ${C.factions.length?C.factions.map(f=>`<div class="item" data-fk="${f.id}"><div class="row top2">${fld('factions',f.id,'name',f.name,'Faction name','nm grow')}<button class="b tiny ghost dng" data-del="factions:${f.id}">×</button></div>
+  <label class="l">Goal</label>${fld('factions',f.id,'goal',f.goal,'What it wants in the long term')}
+  <div class="row" style="margin-top:6px"><span class="sm">Strength</span><div class="segs" style="margin:0">${Array.from({length:5},(_,k)=>`<button data-fst="${k+1}" class="${k<f.strength?'on':''}" aria-label="Strength ${k+1}"></button>`).join('')}</div><span class="sm mu">${f.strength}/5</span></div>
+  <label class="l">Special resources</label>${fld('factions',f.id,'res',f.res,'A bought magistrate, a ship, a secret')}
+  <label class="l">Agenda</label>${fld('factions',f.id,'agenda',f.agenda,'The next concrete step')}
+  <div class="row"><span class="sm mu">Agenda clock</span><select data-l="factions" data-i="${f.id}" data-f="cs" data-num style="width:70px">${[4,6,8].map(n=>`<option ${(f.cs||4)===n?'selected':''}>${n}</option>`).join('')}</select></div>
+  ${segs(f.cs||4,f.cf||0,'data-fcs')}
+  <label class="l">Relations</label>${fld('factions',f.id,'rel',f.rel,'Allies, rivals, business partners')}
+  <div class="row" style="margin-top:8px"><button class="b tiny gold" data-ft="${f.id}">Faction turn</button></div></div>`).join(''):'<p class="empty">A group with a goal of its own. Others stay in the background until they matter.</p>'}`}
+function decksHTML(){
+ if(!dkCur||!decks.some(d=>d.id===dkCur))dkCur=decks[0]?decks[0].id:null;
+ const d=decks.find(x=>x.id===dkCur);let play='';
+ if(d){const st=dkState(d),u=urlsFor(d),left=st.order.length-st.drawn.length,last=st.drawn.length?st.drawn[st.drawn.length-1]:null;
+  play=`<div class="dk-play"><button id="pile" data-dr="${esc(d.id)}" ${left?'':'disabled'} aria-label="Draw a card">${dkBack[d.id]?`<img src="${dkBack[d.id]}" alt="">`:''}</button>
+  <div><p class="sm mu">${left} of ${st.order.length} left</p><div class="row" style="margin-top:6px"><button class="b tiny pri" data-dr="${esc(d.id)}" ${left?'':'disabled'}>Draw</button><button class="b tiny" data-dsh="${esc(d.id)}">Shuffle</button><button class="b tiny" data-dun="${esc(d.id)}" ${st.drawn.length?'':'disabled'}>Undo</button></div></div></div>
+  <div id="dkface">${last!=null?`<img src="${u[last]}" alt="${esc(pretty(d.cards[last].name))}"><p class="sm" style="margin-top:4px">${esc(pretty(d.cards[last].name))}</p>`:''}</div>
+  ${st.drawn.length>1?`<label class="l">Drawn since the last shuffle</label><div class="strip">${st.drawn.slice().reverse().map(i=>`<img src="${u[i]}" alt="${esc(pretty(d.cards[i].name))}" title="${esc(pretty(d.cards[i].name))}">`).join('')}</div>`:''}`}
+ return`${decks.length?`<label class="l" for="dkSel">Deck</label><select id="dkSel">${decks.map(x=>`<option value="${esc(x.id)}" ${x.id===dkCur?'selected':''}>${esc(x.name)} (${x.cards.length})</option>`).join('')}</select>`:''}
+ ${play}
+ ${decks.length?`<label class="l" for="npcDeck">Deck for NPC trait and stakes cards</label><select id="npcDeck">${decks.map(x=>`<option value="${esc(x.id)}" ${x.id===S.set.npcDeck?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}
+ <div class="sec-h"><h3>Library</h3></div>
+ <p class="sm mu">Card images are copied into this browser, so you import a deck once per device. A folder of deck folders becomes several decks; an image named <i>back</i> becomes the card back. Decks you imported in the Decks app on this browser show up here too.</p>
+ <div class="row" style="margin:8px 0"><button class="b pri tiny" data-pick="dir">Import a folder</button><input type="text" id="dname" placeholder="Name for loose images" style="width:auto;flex:1"><button class="b tiny" data-pick="files">Import images</button></div>
+ ${decks.map(x=>`<div class="row" style="padding:4px 0;border-bottom:1px solid var(--rule)"><span class="grow"><b>${esc(x.name)}</b> <span class="mu sm">· ${x.cards.length} cards</span></span><button class="b tiny ghost dng" data-dkdel="${esc(x.id)}">Remove</button></div>`).join('')}`}
+
+function renderAll(){renderHeader();renderState();renderInsp();renderLog(true);renderRef()}
+
+/* ================= list editing ================= */
+const LISTS={threads:()=>({id:uid(),text:'',w:1,dormant:false}),npcsA:()=>({id:uid(),name:'',concept:'',look:'',traits:'',goal:'',motive:'',nemesis:'',agenda:'',res:'',notes:''}),
+ places:()=>({id:uid(),name:'',notes:'',rumors:[]}),clocks:()=>({id:uid(),name:'',size:4,filled:0}),tracks:()=>({id:uid(),name:'',diff:'normal',boxes:0}),
+ factions:()=>({id:uid(),name:'',goal:'',strength:2,res:'',agenda:'',cs:4,cf:0,rel:''})};
+LISTS.npcsC=LISTS.npcsA;
+const item=(l,i)=>(C[l]||[]).find(x=>x.id===i);
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.l)return;const it=item(t.dataset.l,t.dataset.i);if(!it)return;
+ it[t.dataset.f]=t.dataset.num!==undefined?+t.value:t.value;
+ if(t.dataset.f==='name'){const s=t.closest('details.npc');if(s)s.querySelector('summary b').textContent=t.value||'Unnamed'}
+ if(t.dataset.l==='threads'&&t.dataset.i===C.focus)renderState();
+ save()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.l&&t.tagName==='SELECT'){const it=item(t.dataset.l,t.dataset.i);if(it){if(t.dataset.f==='size'){it.filled=Math.min(it.filled,it.size)}if(t.dataset.f==='cs'){it.cf=Math.min(it.cf||0,it.cs)}save();renderRef()}}});
+
+$('rbody').addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('details.npc');if(d){d.open?openNpc.add(d.dataset.npc):openNpc.delete(d.dataset.npc)}},true);
+$('rbody').addEventListener('submit',e=>{const f=e.target.closest('[data-ra]');if(!f)return;e.preventDefault();const p=item('places',f.dataset.ra),inp=f.querySelector('input'),v=inp.value.trim();if(p&&v){p.rumors.push({id:uid(),t:v});save();renderRef();const ni=$('rbody').querySelector(`[data-ra="${p.id}"] input`);if(ni)ni.focus()}});
+$('rbody').addEventListener('click',async e=>{const b=e.target.closest('button,img');if(!b)return;const ds=b.dataset;
+ if(b.tagName==='IMG'){lightbox(b.src,b.alt);return}
+ if(ds.ls){lsub=ds.ls;renderRef();return}
+ if(ds.nt){npcTab=ds.nt;renderRef();return}
+ if(ds.add){const it=LISTS[ds.add]();C[ds.add].push(it);if(ds.add.startsWith('npcs'))openNpc.add(it.id);save();renderRef();
+  const n=$('rbody').querySelector(`[data-i="${it.id}"]`);if(n)n.focus();return}
+ if(ds.del){const[l,i]=ds.del.split(':');if(!b.dataset.arm&&l!=='threads'){b.dataset.arm='1';b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=l.startsWith('npcs')?'Delete':'×'}},3000);return}
+  C[l]=C[l].filter(x=>x.id!==i);if(C.focus===i)C.focus=null;save();renderRef();renderState();return}
+ if(ds.tf){C.focus=C.focus===ds.tf?null:ds.tf;save();renderRef();renderState();return}
+ if(ds.tw){const t=item('threads',ds.tw);t.w=t.w===2?1:2;save();renderRef();return}
+ if(ds.td){const t=item('threads',ds.td);t.dormant=!t.dormant;save();renderRef();return}
+ if(ds.rd){const[p,r]=ds.rd.split(':');const pl=item('places',p);pl.rumors=pl.rumors.filter(x=>x.id!==r);save();renderRef();return}
+ if(ds.roll){act(async()=>{if(ds.roll==='thread'){const t=weighted(C.threads.filter(x=>!x.dormant&&x.text.trim()));log(t?{k:'list',h:'Random thread',r:t.text}:{k:'list',h:'Random thread',r:'No active threads'})}
+  else{const L=C[ds.roll];const n=L.length?pick(L):null;log({k:'list',h:`Random ${ds.roll==='npcsA'?'Adventure':'Campaign'} NPC`,r:n?(n.name||'Unnamed'):'List is empty'})}});return}
+ if(ds.pro||ds.dem){const from=ds.pro?'npcsA':'npcsC',to=ds.pro?'npcsC':'npcsA',id=ds.pro||ds.dem,n=item(from,id);C[from]=C[from].filter(x=>x.id!==id);C[to].push(n);save();renderRef();toast(`${n.name||'NPC'} moved to ${ds.pro?'Campaign':'Adventure'}`);return}
+ if(ds.app){const[l,i]=ds.app.split(':');const n=item(l,i);await act(async()=>{const a=await appearance();if(a){n.look=a.text;log({k:'npc',h:`Appearance · ${n.name||'NPC'}`,r:a.text,dice:a.dice})}});renderRef();return}
+ if(ds.ncard){const id=S.set.npcDeck&&decks.some(d=>d.id===S.set.npcDeck)?S.set.npcDeck:(decks[0]&&decks[0].id);act(async()=>drawCard(id,'NPC '+ds.ncard));showTab('play');return}
+ const ck=b.closest('[data-ck]');if(ck&&ds.cs){const c=item('clocks',ck.dataset.ck),v=+ds.cs;c.filled=c.filled===v?v-1:v;if(c.filled>=c.size)act(async()=>log({k:'clock',h:c.name||'Clock',r:'Clock full: the threat has arrived',tone:'no'}));save();renderRef();return}
+ const tk=b.closest('[data-tk]');
+ if(tk&&ds.ts){const t=item('tracks',tk.dataset.tk),v=+ds.ts;t.boxes=t.boxes===v?v-1:v;save();renderRef();return}
+ if(tk&&ds.tp){const t=item('tracks',tk.dataset.tk);t.boxes=Math.min(10,Math.max(0,t.boxes+DIFF[t.diff].v*+ds.tp));save();renderRef();return}
+ if(ds.tc){const t=item('tracks',ds.tc);await act(()=>oracle(trackOdds(t),`Is "${t.name||'the goal'}" achieved? (${t.boxes}/10)`));showTab('play');return}
+ const fk=b.closest('[data-fk]');
+ if(fk&&ds.fst){const f=item('factions',fk.dataset.fk);f.strength=+ds.fst;save();renderRef();return}
+ if(fk&&ds.fcs){const f=item('factions',fk.dataset.fk),v=+ds.fcs;f.cf=f.cf===v?v-1:v;if(f.cf>=(f.cs||4))act(async()=>log({k:'clock',h:`${f.name||'Faction'} agenda`,r:'Agenda clock full',tone:'no',d:f.agenda||''}));save();renderRef();return}
+ if(ds.ft!==undefined){factionTurn(ds.ft);return}
+ if(ds.dr){act(async()=>drawCard(ds.dr));return}
+ if(ds.dsh){const d=decks.find(x=>x.id===ds.dsh);ls.set('sss:deck:'+d.id,shuffled(d.cards.length));log({k:'card',h:d.name,r:'Shuffled'},true);renderRef();return}
+ if(ds.dun){const d=decks.find(x=>x.id===ds.dun),st=dkState(d);st.drawn.pop();ls.set('sss:deck:'+d.id,st);renderRef();return}
+ if(ds.pick){$(ds.pick==='dir'?'fdir':'ffiles').click();return}
+ if(ds.dkdel){if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to remove';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Remove'}},3000);return}removeDeck(ds.dkdel);return}
+});
+$('rbody').addEventListener('change',e=>{if(e.target.id==='dkSel'){dkCur=e.target.value;renderRef()}if(e.target.id==='npcDeck'){S.set.npcDeck=e.target.value;save()}});
+$('fdir').addEventListener('change',async e=>{await importDecks(e.target.files,($('dname')||{}).value);e.target.value=''});
+$('ffiles').addEventListener('change',async e=>{await importDecks(e.target.files,(($('dname')||{}).value||'').trim());e.target.value=''});
+
+/* ================= play events ================= */
+$('grades').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)act(()=>oracle(b.dataset.g,$('q').value.trim())).then(()=>{$('q').value=''})});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act(()=>oracle('e',$('q').value.trim())).then(()=>{$('q').value=''})}});
+document.querySelectorAll('[data-how]').forEach(b=>b.addEventListener('click',()=>act(()=>how(b.dataset.how,$('hq').value.trim())).then(()=>{$('hq').value=''})));
+$('sceneB').addEventListener('click',()=>act(()=>startScene($('pred').value.trim())));
+$('pred').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('sceneB').click()}});
+document.querySelectorAll('[data-end]').forEach(b=>b.addEventListener('click',()=>act(async()=>endScene(+b.dataset.end))));
+$('twDown').addEventListener('click',()=>{if(C.twist>4){C.twist=C.twist===8?6:4;save();renderState()}});
+$('twUp').addEventListener('click',()=>{if(C.twist<8){C.twist=C.twist===4?6:8;save();renderState()}});
+$('tnDown').addEventListener('click',()=>{C.tension=Math.max(1,C.tension-1);save();renderState()});
+$('tnUp').addEventListener('click',()=>{C.tension=Math.min(3,C.tension+1);save();renderState()});
+$('insp').addEventListener('change',e=>{S.set.insp=e.target.value;save();renderInsp()});
+$('inspBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sp)act(()=>spark(b.dataset.sp));if(b.dataset.dr)act(async()=>drawCard(b.dataset.dr,'Inspiration'))});
+document.querySelectorAll('[data-dice]').forEach(b=>b.addEventListener('click',()=>{S.set.dice=b.dataset.dice;save();renderHeader();toast(S.set.dice==='mine'?'My dice: you roll, then tap in each die.':'App dice: Triple-S rolls for you.')}));
+
+/* log */
+$('noteF').addEventListener('submit',e=>{e.preventDefault();const v=$('noteT').value.trim();if(!v)return;log({k:'note',r:v},true);$('noteT').value=''});
+$('noteT').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('noteF').requestSubmit()}});
+$('log').addEventListener('click',e=>{const b=e.target.closest('button,img');if(!b)return;
+ if(b.tagName==='IMG'){lightbox(b.src,b.alt);return}
+ if(b.dataset.ld){if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='×'}},3000);return}
+  C.log=C.log.filter(x=>x.id!==b.dataset.ld);save();renderLog();return}
+ if(b.dataset.ln){const en=C.log.find(x=>x.id===b.dataset.ln),row=b.closest('.le');if(row.querySelector('.ned'))return;
+  const inp=document.createElement('input');inp.type='text';inp.className='ned';inp.value=en.note||'';inp.placeholder='Note (Enter to save, Esc to cancel)';inp.style.marginTop='4px';
+  row.appendChild(inp);inp.focus();let done=false;
+  const fin=ok=>{if(done)return;done=true;if(ok){en.note=inp.value.trim();save()}renderLog()};
+  inp.addEventListener('keydown',k=>{if(k.key==='Enter'){k.preventDefault();fin(true)}if(k.key==='Escape')fin(false)});inp.addEventListener('blur',()=>fin(true))}});
+$('newSess').addEventListener('click',()=>{C.session++;C.scene=0;log({k:'session',r:'Session '+C.session,h:new Date().toLocaleDateString()+(C.nextNote?` · Last time: ${C.nextNote}`:'')},true);renderState();persist();showTab('logcol')});
+$('endSess').addEventListener('click',endSessionDlg);
+$('expLog').addEventListener('click',exportLogDlg);
+
+function endSessionDlg(){const D=$('dlg');
+ D.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>End session ${C.session}</h2>
+ <label class="check"><input type="checkbox"> <span><b>Threads:</b> note what's still open, add new questions.</span></label>
+ <label class="check"><input type="checkbox"> <span><b>NPCs:</b> update goals, agendas and attitudes.</span></label>
+ <label class="check"><input type="checkbox"> <span><b>Character:</b> advancement, rewards, lasting consequences.</span></label>
+ <label class="l" for="nn">Note for next time</label><textarea id="nn" rows="3" placeholder="Where things stand and what the character intends next">${esc(C.nextNote)}</textarea>
+ <div class="foot"><button class="b" data-x>Cancel</button><button class="b pri" data-ok>End session</button></div></div>`;
+ D.hidden=false;$('nn').focus();
+ D.onclick=e=>{if(e.target===D||e.target.closest('[data-x]')){D.hidden=true;return}
+  if(e.target.closest('[data-ok]')){C.nextNote=$('nn').value.trim();log({k:'endsession',h:`End of session ${C.session}`,r:C.nextNote?'Note for next time: '+C.nextNote:'Session ended'},true);D.hidden=true;renderState();persist()}}}
+
+/* ================= markdown export ================= */
+function toMD(entries,title){const L=[`# ${title}`,''];
+ for(const e of entries){
+  if(e.k==='session'){L.push('',`## ${e.r}`+(e.h?` (${e.h})`:''),'');if(e.note)L.push(`*${e.note}*`,'');continue}
+  if(e.k==='scene'){L.push('',`### ${e.r}`+(e.h?` · ${e.h}`:''),'');if(e.note)L.push(`*${e.note}*`,'');continue}
+  if(e.k==='note'){L.push('',e.r,'');continue}
+  let s=`- ${e.h?e.h+': ':''}**${e.r}**${e.dice?` (${e.dice}${e.phys?', my dice':''})`:''}`;L.push(s);
+  if(e.d)e.d.split('\n').forEach(x=>x&&L.push(`  - ${x}`));if(e.note)L.push(`  - *${e.note}*`)}
+ return L.join('\n').replace(/\n{3,}/g,'\n\n')+'\n'}
+function exportLogDlg(){const D=$('dlg');let i=-1;C.log.forEach((e,k)=>{if(e.k==='session')i=k});
+ const sess=i>=0?C.log.slice(i):C.log;
+ D.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>Export log as Markdown</h2><p class="mu sm">Download a session report, or copy it to paste anywhere.</p>
+ <div class="foot" style="justify-content:flex-start"><button class="b pri" data-m="s">Download this session</button><button class="b" data-m="a">Download whole campaign</button><button class="b" data-m="c">Copy this session</button></div>
+ <div class="foot"><button class="b" data-x>Close</button></div></div>`;D.hidden=false;
+ D.onclick=async e=>{if(e.target===D||e.target.closest('[data-x]')){D.hidden=true;return}const b=e.target.closest('[data-m]');if(!b)return;
+  const nm=C.name.replace(/[^\w\- ]+/g,'').trim()||'Campaign';
+  if(b.dataset.m==='c'){try{await navigator.clipboard.writeText(toMD(sess,`${C.name} · Session ${C.session}`));toast('Copied')}catch(err){toast('Copy failed; use Download instead')}return}
+  const all=b.dataset.m==='a';download(toMD(all?C.log:sess,all?C.name:`${C.name} · Session ${C.session}`),`${nm}${all?'':' session '+C.session} ${today()}.md`,'text/markdown');D.hidden=true}}
+function download(text,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* ================= campaigns, backups, settings ================= */
+$('camp').addEventListener('change',e=>{S.cur=e.target.value;C=S.camps[S.cur];batch=[];$('res').innerHTML='';save();renderAll()});
+$('campB').addEventListener('click',campDlg);
+function campDlg(){const D=$('dlg');
+ D.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>Campaign</h2>
+ <label class="l" for="cn">Name of this campaign</label><div class="row nw"><input type="text" id="cn" value="${esc(C.name)}"><button class="b" data-a="ren">Rename</button></div>
+ <div class="foot" style="justify-content:flex-start"><button class="b pri" data-a="new">New campaign</button><button class="b dng" data-a="del">Delete this campaign</button></div>
+ <h2 style="margin-top:14px">Backups</h2><p class="mu sm">Campaigns live in this browser. Export a backup file regularly (to iCloud Drive, say) and import it to move campaigns between your Mac and iPhone. Card images are not included.</p>
+ <div class="foot" style="justify-content:flex-start"><button class="b" data-a="exp">Export all campaigns</button><button class="b" data-a="imp">Import backup</button><button class="b" data-a="his">Earlier versions</button></div>
+ <div class="foot"><button class="b" data-x>Close</button></div></div>`;D.hidden=false;
+ D.onclick=async e=>{if(e.target===D||e.target.closest('[data-x]')){D.hidden=true;return}const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='ren'){C.name=$('cn').value.trim()||C.name;save();renderHeader();toast('Renamed')}
+  if(a==='new'){const n=prompt('Name for the new campaign','Campaign '+(Object.keys(S.camps).length+1));if(n===null)return;const c=blankCamp(n.trim()||'New campaign');S.camps[c.id]=c;S.cur=c.id;C=c;save();D.hidden=true;$('res').innerHTML='';renderAll()}
+  if(a==='del'){if(Object.keys(S.camps).length<2){toast('This is your only campaign.');return}if(!confirm(`Delete "${C.name}" and its log? Export a backup first if you might want it.`))return;delete S.camps[C.id];S.cur=Object.keys(S.camps)[0];C=S.camps[S.cur];save();D.hidden=true;renderAll()}
+  if(a==='exp'){await persist();download(JSON.stringify({app:'triple-s',v:1,exported:new Date().toISOString(),camps:S.camps},null,1),`triple-s backup ${today()}.json`,'application/json')}
+  if(a==='imp')$('impF').click();
+  if(a==='his')historyDlg()}}
+$('impF').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const o=JSON.parse(await f.text());if(!o||!o.camps)throw 0;let n=0;for(const k in o.camps){S.camps[k]=norm(o.camps[k]);n++}
+  if(!S.camps[S.cur])S.cur=Object.keys(S.camps)[0];C=S.camps[S.cur];save();$('dlg').hidden=true;renderAll();toast(`Imported ${n} campaign${n===1?'':'s'}`)}catch(err){toast('That file is not a Triple-S backup.')}});
+async function historyDlg(){const D=$('dlg');let keys=[];if(sdb){try{keys=(await DB.req(sdb,'snaps','readonly',o=>o.getAllKeys())).sort().reverse()}catch(e){}}
+ D.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>Earlier versions</h2><p class="mu sm">A copy of all campaigns is kept for each day you open Triple-S (the last 14 days). Restoring replaces everything with that day's copy.</p>
+ ${keys.length?keys.map(k=>`<div class="row" style="padding:4px 0;border-bottom:1px solid var(--rule)"><span class="grow">${k}</span><button class="b tiny" data-r="${k}">Restore</button></div>`).join(''):'<p class="empty">No earlier versions yet.</p>'}
+ <div class="foot"><button class="b" data-x>Close</button></div></div>`;D.hidden=false;
+ D.onclick=async e=>{if(e.target===D||e.target.closest('[data-x]')){D.hidden=true;return}const b=e.target.closest('[data-r]');if(!b)return;
+  if(!confirm(`Replace all campaigns with the copy from ${b.dataset.r}? Changes since then will be lost.`))return;
+  try{const o=JSON.parse(await DB.req(sdb,'snaps','readonly',s=>s.get(b.dataset.r)));const set=S.set;S=o;S.set=Object.assign(set,{});for(const k in S.camps)norm(S.camps[k]);if(!S.camps[S.cur])S.cur=Object.keys(S.camps)[0];C=S.camps[S.cur];await persist();D.hidden=true;renderAll();toast('Restored '+b.dataset.r)}catch(err){toast('Could not restore that copy.')}}}
+$('setB').addEventListener('click',()=>{const D=$('dlg'),th=document.documentElement.dataset.theme||'light';
+ D.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>Settings</h2>
+ <label class="l">Dice</label><div class="seg"><button data-sd="app" aria-pressed="${S.set.dice==='app'}">App dice</button><button data-sd="mine" aria-pressed="${S.set.dice==='mine'}">My dice</button></div>
+ <label class="check" style="margin-top:12px"><input type="checkbox" id="s5" ${S.set.five?'checked':''}> <span><b>Extra oracle grades</b><br><span class="sm mu">Adds Almost impossible (3d6 keep lower, 12.5% yes) and Almost certain (3d6 keep higher, 87.5% yes).</span></span></label>
+ <label class="l">Theme</label><div class="seg"><button data-th="light" aria-pressed="${th!=='dark'}">Sepia</button><button data-th="dark" aria-pressed="${th==='dark'}">Lamplight</button></div>
+ <div class="foot"><button class="b pri" data-x>Done</button></div></div>`;D.hidden=false;
+ D.onclick=e=>{if(e.target===D||e.target.closest('[data-x]')){D.hidden=true;return}const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sd){S.set.dice=b.dataset.sd;save();renderHeader();D.querySelectorAll('[data-sd]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  if(b.dataset.th){document.documentElement.dataset.theme=b.dataset.th;localStorage.setItem('sss:theme',b.dataset.th);document.querySelector('meta[name=theme-color]').content=b.dataset.th==='dark'?'#13151d':'#e3d7bd';D.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x===b))}};
+ D.onchange=e=>{if(e.target.id==='s5'){S.set.five=e.target.checked;save();renderGrades()}}});
+
+/* ================= misc UI ================= */
+function lightbox(src,alt){const L=$('lb');L.innerHTML=`<img src="${src}" alt="${esc(alt||'')}">`;L.hidden=false}
+$('lb').addEventListener('click',()=>{$('lb').hidden=true});
+let tt=null;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},2600)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pad').hidden){$('lb').hidden=true;if(!$('dlg').hidden){$('dlg').hidden=true;renderState()}}});
+$('rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(b){rt=b.dataset.rt;renderRef()}});
+function showTab(id){if(innerWidth>=1000)return;document.querySelectorAll('.dash>.col').forEach(c=>c.classList.toggle('on',c.id===id));document.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pt===id));if(id==='logcol')renderLog(true)}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b)showTab(b.dataset.pt)});
+addEventListener('resize',()=>document.documentElement.style.setProperty('--toph',$('top').offsetHeight+'px'));
+
+/* ================= offline + updates ================= */
+let REG=null;
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').then(r=>{REG=r}).catch(()=>{})}catch(e){}
+async function chkUpd(){if(!location.protocol.startsWith('http'))return;try{if(REG)REG.update().catch(()=>{});const t=await(await fetch('index.html?vcheck='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER=(\d+)/);
+ if(m&&+m[1]>VER){const v=$('ver');v.textContent='v'+m[1]+' available ↻';v.className='b tiny gold';v.title='Click to load the new version';v.onclick=async()=>{await persist();location.reload()}}}catch(e){}}
+$('ver').textContent='v'+VER;
+
+/* ================= start ================= */
+(async()=>{
+ await load();await openDecks();
+ renderAll();$('sv').textContent='Saved';if(document.documentElement.dataset.theme==='dark')document.querySelector('meta[name=theme-color]').content='#13151d';
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+ setTimeout(chkUpd,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});
+})();
+</script>
+</body></html>

@@ -1,0 +1,15 @@
+{
+  "name": "Triple-S",
+  "short_name": "Triple-S",
+  "description": "Simple Solo System: oracles, scene tests, twists, lists, clocks, factions and card decks for solo roleplaying",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e3d7bd",
+  "theme_color": "#e3d7bd",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
