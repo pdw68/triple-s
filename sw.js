@@ -3,7 +3,7 @@
 // when offline it falls back to the last copy it saved.
 // Campaigns and decks live in the browser's storage, not here, so this never touches them.
 // Bump CACHE when you upload changed files.
-const CACHE = 'triple-s-v1';
+const CACHE = 'triple-s-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png',
   'alegreya-400-italic.woff2', 'alegreya-400-normal.woff2', 'alegreya-500-normal.woff2', 'alegreya-700-italic.woff2', 'alegreya-700-normal.woff2',
