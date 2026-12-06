@@ -113,11 +113,11 @@ label.l{display:block;font-size:13px;color:var(--faded);margin:6px 0 2px}
 .le .r{font-weight:700}
 .le .dice{font-family:var(--mono);font-size:12.5px;color:var(--faded);margin-left:6px;white-space:nowrap}
 .le .phys{font-size:12px;color:var(--brass);margin-left:4px}
-.le .d{font-size:14.5px}
+.le .d{font-size:14px;color:var(--faded)}
 .le .nt,.le.note .r{cursor:text}
 .le textarea.ned{display:block;margin-top:4px;min-height:44px;resize:none;overflow-y:auto}
 .le .r,.le .nt{white-space:pre-wrap}
-.le .nt{font-style:italic;font-size:14.5px;margin-top:2px;padding-left:10px;border-left:2px solid var(--brass)}
+.le .nt{margin-top:4px}
 .le .acts{position:absolute;right:0;top:4px;display:flex;gap:2px;opacity:0;transition:opacity .15s}
 .le:hover .acts,.le:focus-within .acts{opacity:1}
 @media(hover:none){.le .acts{opacity:.6}}
@@ -140,17 +140,21 @@ label.l{display:block;font-size:13px;color:var(--faded);margin:6px 0 2px}
 .item .row.top2{flex-wrap:nowrap}
 .item input.nm{font-weight:700}
 .item>textarea,.item>input,.item>.row+textarea{margin-top:6px}
-.thr{display:flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);margin-bottom:6px}
+.thr{display:grid;grid-template-columns:auto 1fr;gap:2px 6px;align-items:start;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);margin-bottom:6px}
 .thr.focus{border-color:var(--brass);box-shadow:inset 3px 0 0 var(--brass)}
-.thr input{border:0;background:none;padding:2px 4px;min-height:30px}
+.thr textarea{border:0;background:none;padding:4px;min-height:30px;resize:none;overflow:hidden;line-height:1.35}
+.thr .tc{grid-column:2;display:flex;gap:4px;justify-content:flex-end;align-items:center}
+.view p{margin:4px 0;white-space:pre-wrap}.view .k{color:var(--faded);font-size:13px;display:block;line-height:1.2}
+.view ul{margin:4px 0;padding-left:20px}.view li{margin:2px 0}
+details.item>summary{padding:2px 0}
 .star{border:0;background:none;cursor:pointer;font-size:18px;color:var(--faded);padding:0 2px}
 .thr.focus .star{color:var(--brass)}
 .x2{font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;background:none;cursor:pointer;padding:2px 6px;color:var(--faded)}
 .x2[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:var(--onbrass)}
-details.npc summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline}
-details.npc summary::-webkit-details-marker{display:none}
-details.npc summary::before{content:"▸";color:var(--faded)}
-details.npc[open] summary::before{content:"▾"}
+details.item>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline}
+details.item>summary::-webkit-details-marker{display:none}
+details.item>summary::before{content:"▸";color:var(--faded)}
+details.item[open]>summary::before{content:"▾"}
 .segs{display:flex;gap:3px;flex-wrap:wrap;margin:6px 0}
 .segs button{width:30px;height:24px;border:1px solid var(--rule);background:var(--paper);border-radius:4px;cursor:pointer;padding:0}
 .segs button.on{background:var(--no);border-color:var(--no)}
@@ -266,12 +270,7 @@ details.npc[open] summary::before{content:"▾"}
 
   <label class="vh" for="pred">Prediction</label><input type="text" id="pred" placeholder="How do you expect the next scene to begin?" autocomplete="off">
   <div class="row" style="margin-top:6px"><button class="b pri grow" id="sceneB">Start scene (Scene Test)</button></div>
-  <p class="sm mu" style="margin-top:8px">End scene, then adjust Tension:</p>
-  <div class="grades" style="margin-top:4px">
-   <button class="b tiny" data-end="1" title="Tension +1">Lost control</button>
-   <button class="b tiny" data-end="0">Steady</button>
-   <button class="b tiny" data-end="-1" title="Tension −1">Took control</button>
-  </div>
+  <div class="row" style="margin-top:6px"><button class="b grow" id="endSceneB">End scene…</button></div>
   <p class="focus" id="focusLine"></p>
  </div>
 
@@ -285,9 +284,7 @@ details.npc[open] summary::before{content:"▾"}
 <!-- LOG -->
 <section class="col" id="logcol" aria-label="Log">
  <div class="loghead">
-  <h2 id="sessT">Session 1</h2><span class="sp"></span>
-  <button class="b tiny" id="newSess">New session</button>
-  <button class="b tiny" id="endSess">End session</button>
+  <h2 id="sessT">Log</h2><span class="sp"></span>
   <button class="b tiny" id="expLog">Export log</button>
  </div>
  <div id="banner" hidden></div>
@@ -326,7 +323,7 @@ details.npc[open] summary::before{content:"▾"}
 
 <script>
 'use strict';
-const VER=3;
+const VER=4;
 
 /* ================================================================
    TABLES — edit wording here. Each list is in die order (1 first).
@@ -393,7 +390,7 @@ const DB={db:null,open(name,ver,up){return new Promise(res=>{const tm=setTimeout
 let sdb=null,ddb=null,S=null,C=null,tm=null;
 
 function blankCamp(name){return{id:uid(),name,created:Date.now(),twist:8,tension:1,session:1,scene:0,nextNote:'',
- log:[{id:uid(),t:Date.now(),k:'session',r:'Session 1',h:new Date().toLocaleDateString()}],
+ log:[],
  npcsA:[],npcsC:[],places:[],threads:[],focus:null,clocks:[],tracks:[],factions:[]}}
 function norm(c){const b=blankCamp(c.name||'Campaign');for(const k in b)if(c[k]===undefined)c[k]=b[k];if(![8,6,4].includes(c.twist))c.twist=8;c.tension=Math.min(3,Math.max(1,+c.tension||1));return c}
 async function load(){
@@ -506,17 +503,32 @@ async function how(mode,q){
 /* ================= scenes ================= */
 async function startScene(pred){
  const v=await roll(`Scene Test: roll 1d6 against Tension ${C.tension}`,d6(1));if(!v)return;
- C.scene++;log({k:'scene',r:`Scene ${C.scene}`,h:pred?`Predicted: ${pred}`:''},true);
+ C.scene++;C.nextNote='';log({k:'scene',r:`Scene ${C.scene}`,h:pred?`Predicted: ${pred}`:''},true);
  const x=v[0];
- if(x>C.tension){log({k:'scenetest',h:`Scene Test vs Tension ${C.tension}`,r:'Begins as predicted',dice:String(x),tone:'yes',d:pred||''})}
+ if(x>C.tension){log({k:'scenetest',h:`Scene Test vs Tension ${C.tension}`,r:'Begins as predicted',dice:String(x),tone:'yes'})}
  else{const from=C.twist,tw=stepTwist(x);
   if(tw){log({k:'scenetest',h:`Scene Test vs Tension ${C.tension}`,r:'Twist instead!',dice:String(x),tone:'tw',d:`Twist Die stepped down ${x} from d${from} past the d4; resets to d8.`});renderState();await twist()}
   else log({k:'scenetest',h:`Scene Test vs Tension ${C.tension}`,r:'Altered',dice:String(x),tone:'no',d:`${T.altered}\nTwist Die d${from} → d${C.twist}.`})}
  $('pred').value='';
 }
-function endScene(dt){const a=C.tension;C.tension=Math.min(3,Math.max(1,a+dt));
- log({k:'endscene',h:`End of scene ${C.scene||''}`.trim(),r:dt>0?'Lost control':dt<0?'Took control back':'Held steady',d:`Tension ${a} → ${C.tension}. Update your lists. What's the most logical next scene?`});
+function endScene(dt,note){const a=C.tension;C.tension=Math.min(3,Math.max(1,a+dt));C.nextNote=note||'';
+ log({k:'endscene',h:`End of scene ${C.scene||''}`.trim(),r:dt>0?'Lost control':dt<0?'Took control back':'Held steady',d:`Tension ${a} → ${C.tension}`,note:note||''});
 }
+function endSceneDlg(){const D=$('dlg');let dt=0;
+ const seg=()=>[[1,'Lost control','Tension +1'],[0,'Held steady','No change'],[-1,'Took control back','Tension −1']].map(([v,t,h])=>`<button data-dt="${v}" aria-pressed="${v===dt}" title="${h}">${t}</button>`).join('');
+ D.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>End scene${C.scene?' '+C.scene:''}</h2>
+ <label class="l">How did it go for the character? (Tension is ${C.tension})</label><div class="seg" id="dtSeg">${seg()}</div>
+ <label class="l" style="margin-top:10px">Update before the next scene</label>
+ <label class="check"><input type="checkbox"> <span><b>Threads:</b> what's still open? Any new questions?</span></label>
+ <label class="check"><input type="checkbox"> <span><b>NPCs and places:</b> new faces, changed goals, agendas, attitudes.</span></label>
+ <label class="check"><input type="checkbox"> <span><b>Clocks, tracks and factions:</b> fill what moved.</span></label>
+ <label class="check"><input type="checkbox"> <span><b>Character:</b> rewards, injuries, lasting consequences.</span></label>
+ <label class="l" for="nn">Where things stand (optional, shown until the next scene starts)</label><textarea id="nn" rows="3" placeholder="What just happened, and what the character means to do next"></textarea>
+ <div class="foot"><button class="b" data-x>Cancel</button><button class="b pri" data-ok>End scene</button></div></div>`;
+ D.hidden=false;
+ D.onclick=e=>{if(e.target===D||e.target.closest('[data-x]')){D.hidden=true;return}
+  const b=e.target.closest('[data-dt]');if(b){dt=+b.dataset.dt;$('dtSeg').innerHTML=seg();return}
+  if(e.target.closest('[data-ok]')){const n=$('nn').value.trim();D.hidden=true;act(async()=>endScene(dt,n))}}}
 
 /* ================= inspiration ================= */
 async function spark(kind){
@@ -601,9 +613,9 @@ function renderState(){
  $('twv').textContent='d'+C.twist;$('twd').className='die d'+C.twist;
  $('tnv').textContent=C.tension;[...$('tnp').children].forEach((p,i)=>p.classList.toggle('on',i<C.tension));
  $('scn').textContent=C.scene?`last: scene ${C.scene}`:'';
- $('sessT').textContent='Session '+C.session;
+ $('sessT').textContent=C.name;
  const f=C.threads.find(t=>t.id===C.focus);$('focusLine').innerHTML=f?`<span class="mu">Focus:</span> ${esc(f.text)}`:'';
- const ban=$('banner');ban.hidden=!C.nextNote;ban.innerHTML=C.nextNote?`<b>Note for next time:</b> ${esc(C.nextNote)}`:'';
+ const ban=$('banner');ban.hidden=!C.nextNote;ban.innerHTML=C.nextNote?`<b>Where things stand:</b> ${esc(C.nextNote)}`:'';ban.style.whiteSpace='pre-wrap';
  renderGrades();
 }
 function renderGrades(){const ks=S.set.five?['ai','u','e','l','ac']:['u','e','l'];
@@ -639,7 +651,7 @@ function renderRef(){
  const B=$('rbody');const fo=document.activeElement&&B.contains(document.activeElement)?document.activeElement:null;
  const fk=fo&&fo.dataset.f?`[data-l="${fo.dataset.l}"][data-i="${fo.dataset.i}"][data-f="${fo.dataset.f}"]`:null;
  B.innerHTML=rt==='lists'?listsHTML():rt==='clocks'?clocksHTML():rt==='factions'?factionsHTML():decksHTML();
- if(fk){const n=B.querySelector(fk);if(n)n.focus()}
+ growAll(B);if(fk){const n=B.querySelector(fk);if(n)n.focus()}
 }
 const fld=(l,i,f,v,ph,cls)=>`<input type="text" data-l="${l}" data-i="${i}" data-f="${f}" value="${esc(v)}" placeholder="${esc(ph)}" class="${cls||''}" autocomplete="off">`;
 const area=(l,i,f,v,ph)=>`<textarea data-l="${l}" data-i="${i}" data-f="${f}" placeholder="${esc(ph)}" rows="2">${esc(v)}</textarea>`;
@@ -647,10 +659,10 @@ function listsHTML(){
  const sub=`<div class="tabs sub">${[['threads','Threads'],['npcs','NPCs'],['places','Places']].map(([k,t])=>`<button data-ls="${k}" aria-selected="${lsub===k}">${t}</button>`).join('')}</div>`;
  if(lsub==='threads'){const act=C.threads.filter(t=>!t.dormant),dor=C.threads.filter(t=>t.dormant);
   const row=t=>`<div class="thr${C.focus===t.id?' focus':''}"><button class="star" data-tf="${t.id}" title="Current focus">${C.focus===t.id?'★':'☆'}</button>
-   <input type="text" class="grow" data-l="threads" data-i="${t.id}" data-f="text" value="${esc(t.text)}" placeholder="Write it as a question" autocomplete="off">
-   <button class="x2" data-tw="${t.id}" aria-pressed="${t.w===2}" title="Central thread: counts twice when rolled">×2</button>
+   <textarea class="ag thr-t" rows="1" data-l="threads" data-i="${t.id}" data-f="text" placeholder="Write it as a question">${esc(t.text)}</textarea>
+   <div class="tc"><button class="x2" data-tw="${t.id}" aria-pressed="${t.w===2}" title="Central thread: counts twice when rolled">×2</button>
    <button class="b tiny ghost" data-td="${t.id}" title="${t.dormant?'Wake':'Make dormant'}">${t.dormant?'Wake':'Sleep'}</button>
-   <button class="b tiny ghost dng" data-del="threads:${t.id}" title="Delete">×</button></div>`;
+   <button class="b tiny ghost dng" data-del="threads:${t.id}" title="Delete">×</button></div></div>`;
   return sub+`<div class="sec-h"><h3>Threads</h3><span class="mu sm">${act.length} active${act.length>6?' · keep to five or six':''}</span><span class="sp grow"></span><button class="b tiny" data-roll="thread">Roll</button><button class="b tiny pri" data-add="threads">Add</button></div>
   ${act.length?act.map(row).join(''):'<p class="empty">Unanswered questions, open threats, goals in progress.</p>'}
   ${dor.length?`<div class="sec-h"><h3>Dormant</h3></div>${dor.map(row).join('')}`:''}`}
@@ -659,12 +671,26 @@ function listsHTML(){
   <div class="sec-h"><span class="mu sm">${npcTab==='A'?'This adventure; twenty is plenty.':'Those who matter beyond one adventure.'}</span><span class="sp grow"></span><button class="b tiny" data-roll="${ln}">Roll</button><button class="b tiny pri" data-add="${ln}">New NPC</button></div>
   ${L.length?L.slice().reverse().map(n=>npcHTML(n,ln)).join(''):'<p class="empty">No NPCs yet.</p>'}`}
  return sub+`<div class="sec-h"><h3>Places</h3><span class="sp grow"></span><button class="b tiny pri" data-add="places">Add</button></div>
- ${C.places.length?C.places.slice().reverse().map(p=>`<div class="item"><div class="row top2">${fld('places',p.id,'name',p.name,'Place name','nm grow')}<button class="b tiny ghost dng" data-del="places:${p.id}">×</button></div>
-  ${area('places',p.id,'notes',p.notes,'Useful details')}
-  <label class="l">Rumors</label>${p.rumors.map(r=>`<div class="rum"><span>${esc(r.t)}</span><button class="b tiny ghost dng" data-rd="${p.id}:${r.id}">×</button></div>`).join('')||'<p class="empty">None yet.</p>'}
-  <form class="row nw" data-ra="${p.id}"><input type="text" placeholder="Add a rumor" autocomplete="off"><button class="b tiny">Add</button></form></div>`).join(''):'<p class="empty">Places visited, with the details that might come in useful.</p>'}`}
-function npcHTML(n,ln){const o=openNpc.has(n.id);
- return`<details class="item npc" data-npc="${n.id}" ${o?'open':''}><summary><b>${esc(n.name||'Unnamed')}</b><span class="mu sm">${esc(n.concept)}</span></summary>
+ ${C.places.length?C.places.slice().reverse().map(placeHTML).join(''):'<p class="empty">Places visited, with the details that might come in useful.</p>'}`}
+function placeHTML(p){const o=openSet.has(p.id),ed=editSet.has(p.id);
+ const head=`<details class="item" data-open="${p.id}" ${o?'open':''}><summary><b>${esc(p.name||'Unnamed place')}</b>${p.rumors.length?`<span class="mu sm">${p.rumors.length} rumor${p.rumors.length>1?'s':''}</span>`:''}</summary>`;
+ if(!ed)return head+`<div class="view">${p.notes?`<p>${esc(p.notes)}</p>`:''}
+  ${p.rumors.length?`<span class="k" style="margin-top:6px">Rumors</span><ul>${p.rumors.map(r=>`<li>${esc(r.t)}</li>`).join('')}</ul>`:''}
+  ${!p.notes&&!p.rumors.length?'<p class="empty">Nothing recorded yet.</p>':''}
+  <div class="row" style="margin-top:6px"><button class="b tiny" data-ed="${p.id}">Edit</button></div></div></details>`;
+ return head+`<label class="l">Name</label>${fld('places',p.id,'name',p.name,'Place name','nm')}
+  <label class="l">Details</label>${area('places',p.id,'notes',p.notes,'Useful details')}
+  <label class="l">Rumors</label>${p.rumors.map(r=>`<div class="rum"><span>${esc(r.t)}</span><button class="b tiny ghost dng" data-rd="${p.id}:${r.id}">×</button></div>`).join('')}
+  <form class="row nw" data-ra="${p.id}"><input type="text" placeholder="Add a rumor" autocomplete="off"><button class="b tiny">Add</button></form>
+  <div class="row" style="margin-top:8px"><button class="b tiny pri" data-ed="${p.id}">Done</button><span class="sp grow"></span><button class="b tiny dng" data-del="places:${p.id}">Delete</button></div></details>`}
+const NPCF=[['look','Appearance'],['traits','Traits'],['goal','Goal'],['motive','Motivation'],['nemesis','Nemesis'],['agenda','Agenda'],['res','Resources'],['notes','Notes']];
+function npcHTML(n,ln){const o=openSet.has(n.id),ed=editSet.has(n.id);
+ const head=`<details class="item npc" data-open="${n.id}" ${o?'open':''}><summary><b>${esc(n.name||'Unnamed')}</b><span class="mu sm">${esc(n.concept)}</span></summary>`;
+ const mv=ln==='npcsA'?`<button class="b tiny" data-pro="${n.id}">Promote to Campaign</button>`:`<button class="b tiny" data-dem="${n.id}">Back to Adventure</button>`;
+ if(!ed){const rows=NPCF.filter(([k])=>(n[k]||'').trim());
+  return head+`<div class="view">${rows.map(([k,t])=>`<p><span class="k">${t}</span>${esc(n[k])}</p>`).join('')||'<p class="empty">Nothing recorded yet.</p>'}
+  <div class="row" style="margin-top:6px"><button class="b tiny" data-ed="${n.id}">Edit</button>${mv}</div></div></details>`}
+ return head+`
  <label class="l">Name</label>${fld(ln,n.id,'name',n.name,'Evocative, fits the setting','nm')}
  <label class="l">Concept</label>${fld(ln,n.id,'concept',n.concept,'Job, role, a particular ability')}
  <label class="l">Appearance</label><div class="row nw">${fld(ln,n.id,'look',n.look,'Roll or describe','grow')}<button class="b tiny" data-app="${ln}:${n.id}">Roll</button></div>
@@ -675,8 +701,8 @@ function npcHTML(n,ln){const o=openNpc.has(n.id);
  <label class="l">Agenda (important NPCs)</label>${fld(ln,n.id,'agenda',n.agenda,'Next concrete step toward the goal')}
  <label class="l">Resources (important NPCs)</label>${fld(ln,n.id,'res',n.res,'Money, allies, information, favors')}
  <label class="l">Notes</label>${area(ln,n.id,'notes',n.notes,'')}
- <div class="row" style="margin-top:8px">${ln==='npcsA'?`<button class="b tiny" data-pro="${n.id}">Promote to Campaign</button>`:`<button class="b tiny" data-dem="${n.id}">Back to Adventure</button>`}<span class="sp grow"></span><button class="b tiny dng" data-del="${ln}:${n.id}">Delete</button></div></details>`}
-const openNpc=new Set();
+ <div class="row" style="margin-top:8px"><button class="b tiny pri" data-ed="${n.id}">Done</button>${mv}<span class="sp grow"></span><button class="b tiny dng" data-del="${ln}:${n.id}">Delete</button></div></details>`}
+const openSet=new Set(),editSet=new Set();
 function segs(n,f,attr,cls){return`<div class="segs ${cls||''}">${Array.from({length:n},(_,k)=>`<button ${attr}="${k+1}" class="${k<f?'on':''}" aria-label="Segment ${k+1}"></button>`).join('')}</div>`}
 function trackOdds(t){const f=t.boxes/10;return f>=.75?'l':f>=.5?'e':'u'}
 function clocksHTML(){
@@ -732,15 +758,19 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset
  save()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.l&&t.tagName==='SELECT'){const it=item(t.dataset.l,t.dataset.i);if(it){if(t.dataset.f==='size'){it.filled=Math.min(it.filled,it.size)}if(t.dataset.f==='cs'){it.cf=Math.min(it.cf||0,it.cs)}save();renderRef()}}});
 
-$('rbody').addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('details.npc');if(d){d.open?openNpc.add(d.dataset.npc):openNpc.delete(d.dataset.npc)}},true);
+$('rbody').addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('details[data-open]');if(d){d.open?openSet.add(d.dataset.open):openSet.delete(d.dataset.open);if(d.open)growAll(d)}},true);
+function growAll(root){root.querySelectorAll('textarea.ag').forEach(t=>{if(t.offsetParent)grow(t,600)})}
+$('rbody').addEventListener('input',e=>{if(e.target.matches('textarea.ag'))grow(e.target,600)});
+$('rbody').addEventListener('keydown',e=>{if(e.target.matches('textarea.thr-t')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('rbody').addEventListener('submit',e=>{const f=e.target.closest('[data-ra]');if(!f)return;e.preventDefault();const p=item('places',f.dataset.ra),inp=f.querySelector('input'),v=inp.value.trim();if(p&&v){p.rumors.push({id:uid(),t:v});save();renderRef();const ni=$('rbody').querySelector(`[data-ra="${p.id}"] input`);if(ni)ni.focus()}});
 $('rbody').addEventListener('click',async e=>{const b=e.target.closest('button,img');if(!b)return;const ds=b.dataset;
  if(b.tagName==='IMG'){lightbox(b.src,b.alt);return}
  if(ds.ls){lsub=ds.ls;renderRef();return}
+ if(ds.ed){editSet.has(ds.ed)?editSet.delete(ds.ed):editSet.add(ds.ed);openSet.add(ds.ed);renderRef();return}
  if(ds.nt){npcTab=ds.nt;renderRef();return}
- if(ds.add){const it=LISTS[ds.add]();C[ds.add].push(it);if(ds.add.startsWith('npcs'))openNpc.add(it.id);save();renderRef();
+ if(ds.add){const it=LISTS[ds.add]();C[ds.add].push(it);if(ds.add.startsWith('npcs')||ds.add==='places'){openSet.add(it.id);editSet.add(it.id)}save();renderRef();
   const n=$('rbody').querySelector(`[data-i="${it.id}"]`);if(n)n.focus();return}
- if(ds.del){const[l,i]=ds.del.split(':');if(!b.dataset.arm&&l!=='threads'){b.dataset.arm='1';b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=l.startsWith('npcs')?'Delete':'×'}},3000);return}
+ if(ds.del){const[l,i]=ds.del.split(':');if(!b.dataset.arm&&l!=='threads'){const t0=b.textContent;b.dataset.arm='1';b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=t0}},3000);return}
   C[l]=C[l].filter(x=>x.id!==i);if(C.focus===i)C.focus=null;save();renderRef();renderState();return}
  if(ds.tf){C.focus=C.focus===ds.tf?null:ds.tf;save();renderRef();renderState();return}
  if(ds.tw){const t=item('threads',ds.tw);t.w=t.w===2?1:2;save();renderRef();return}
@@ -776,7 +806,7 @@ $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act
 document.querySelectorAll('[data-how]').forEach(b=>b.addEventListener('click',()=>act(()=>how(b.dataset.how,$('hq').value.trim())).then(()=>{$('hq').value=''})));
 $('sceneB').addEventListener('click',()=>act(()=>startScene($('pred').value.trim())));
 $('pred').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('sceneB').click()}});
-document.querySelectorAll('[data-end]').forEach(b=>b.addEventListener('click',()=>act(async()=>endScene(+b.dataset.end))));
+$('endSceneB').addEventListener('click',endSceneDlg);
 $('twDown').addEventListener('click',()=>{if(C.twist>4){C.twist=C.twist===8?6:4;save();renderState()}});
 $('twUp').addEventListener('click',()=>{if(C.twist<8){C.twist=C.twist===4?6:8;save();renderState()}});
 $('tnDown').addEventListener('click',()=>{C.tension=Math.max(1,C.tension-1);save();renderState()});
@@ -812,39 +842,27 @@ $('log').addEventListener('click',e=>{
  if(b.dataset.ln)editEntry(b.dataset.ln)});
 // a mousedown on a Note button would blur an open editor first; keep the click working
 $('log').addEventListener('mousedown',e=>{if(e.target.closest('[data-ln],.nt,.le.note .r')&&document.activeElement&&document.activeElement.classList.contains('ned'))e.preventDefault()});
-$('newSess').addEventListener('click',()=>{C.session++;C.scene=0;log({k:'session',r:'Session '+C.session,h:new Date().toLocaleDateString()+(C.nextNote?` · Last time: ${C.nextNote}`:'')},true);renderState();persist();showTab('logcol')});
-$('endSess').addEventListener('click',endSessionDlg);
 $('expLog').addEventListener('click',exportLogDlg);
-
-function endSessionDlg(){const D=$('dlg');
- D.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>End session ${C.session}</h2>
- <label class="check"><input type="checkbox"> <span><b>Threads:</b> note what's still open, add new questions.</span></label>
- <label class="check"><input type="checkbox"> <span><b>NPCs:</b> update goals, agendas and attitudes.</span></label>
- <label class="check"><input type="checkbox"> <span><b>Character:</b> advancement, rewards, lasting consequences.</span></label>
- <label class="l" for="nn">Note for next time</label><textarea id="nn" rows="3" placeholder="Where things stand and what the character intends next">${esc(C.nextNote)}</textarea>
- <div class="foot"><button class="b" data-x>Cancel</button><button class="b pri" data-ok>End session</button></div></div>`;
- D.hidden=false;$('nn').focus();
- D.onclick=e=>{if(e.target===D||e.target.closest('[data-x]')){D.hidden=true;return}
-  if(e.target.closest('[data-ok]')){C.nextNote=$('nn').value.trim();log({k:'endsession',h:`End of session ${C.session}`,r:C.nextNote?'Note for next time: '+C.nextNote:'Session ended'},true);D.hidden=true;renderState();persist()}}}
 
 /* ================= markdown export ================= */
 function toMD(entries,title){const L=[`# ${title}`,''];
  for(const e of entries){
-  if(e.k==='session'){L.push('',`## ${e.r}`+(e.h?` (${e.h})`:''),'');if(e.note)L.push(`*${e.note}*`,'');continue}
-  if(e.k==='scene'){L.push('',`### ${e.r}`+(e.h?` · ${e.h}`:''),'');if(e.note)L.push(`*${e.note}*`,'');continue}
+  if(e.k==='session'){L.push('',`# ${e.r}`+(e.h?` (${e.h})`:''),'');if(e.note)L.push(`*${e.note}*`,'');continue}
+  if(e.k==='scene'){L.push('',`## ${e.r}`+(e.h?` · ${e.h}`:''),'');if(e.note)L.push(`*${e.note}*`,'');continue}
   if(e.k==='note'){L.push('',e.r,'');continue}
   let s=`- ${e.h?e.h+': ':''}**${e.r}**${e.dice?` (${e.dice}${e.phys?', my dice':''})`:''}`;L.push(s);
-  if(e.d)e.d.split('\n').forEach(x=>x&&L.push(`  - ${x}`));if(e.note)L.push(`  - *${e.note.replace(/\n+/g,' / ')}*`)}
+  if(e.d)e.d.split('\n').forEach(x=>x&&L.push(`  - ${x}`));if(e.note)L.push('',e.note,'')}
  return L.join('\n').replace(/\n{3,}/g,'\n\n')+'\n'}
-function exportLogDlg(){const D=$('dlg');let i=-1;C.log.forEach((e,k)=>{if(e.k==='session')i=k});
- const sess=i>=0?C.log.slice(i):C.log;
- D.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>Export log as Markdown</h2><p class="mu sm">Download a session report, or copy it to paste anywhere.</p>
- <div class="foot" style="justify-content:flex-start"><button class="b pri" data-m="s">Download this session</button><button class="b" data-m="a">Download whole campaign</button><button class="b" data-m="c">Copy this session</button></div>
+function exportLogDlg(){const D=$('dlg'),sc=C.log.map((e,i)=>[e,i]).filter(([e])=>e.k==='scene');
+ D.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>Export log as Markdown</h2><p class="mu sm">Download a report of your play, or copy it to paste anywhere.</p>
+ <label class="l" for="exFrom">Starting from</label><select id="exFrom"><option value="0">The beginning</option>${sc.slice().reverse().map(([e,i])=>`<option value="${i}">${esc(e.r)}${e.h?' · '+esc(e.h.replace(/^Predicted: /,'')).slice(0,60):''}</option>`).join('')}</select>
+ <div class="foot" style="justify-content:flex-start"><button class="b pri" data-m="d">Download</button><button class="b" data-m="c">Copy</button></div>
  <div class="foot"><button class="b" data-x>Close</button></div></div>`;D.hidden=false;
  D.onclick=async e=>{if(e.target===D||e.target.closest('[data-x]')){D.hidden=true;return}const b=e.target.closest('[data-m]');if(!b)return;
-  const nm=C.name.replace(/[^\w\- ]+/g,'').trim()||'Campaign';
-  if(b.dataset.m==='c'){try{await navigator.clipboard.writeText(toMD(sess,`${C.name} · Session ${C.session}`));toast('Copied')}catch(err){toast('Copy failed; use Download instead')}return}
-  const all=b.dataset.m==='a';download(toMD(all?C.log:sess,all?C.name:`${C.name} · Session ${C.session}`),`${nm}${all?'':' session '+C.session} ${today()}.md`,'text/markdown');D.hidden=true}}
+  const from=+$('exFrom').value,part=C.log.slice(from),first=from?C.log[from].r:'',title=C.name+(first?` · from ${first}`:'');
+  const nm=C.name.replace(/[^\w\- ]+/g,'').trim()||'Campaign',md=toMD(part,title);
+  if(b.dataset.m==='c'){try{await navigator.clipboard.writeText(md);toast('Copied')}catch(err){toast('Copy failed; use Download instead')}return}
+  download(md,`${nm}${first?' from '+first:''} ${today()}.md`,'text/markdown');D.hidden=true}}
 function download(text,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 /* ================= campaigns, backups, settings ================= */
@@ -891,7 +909,7 @@ $('lb').addEventListener('click',()=>{$('lb').hidden=true});
 let tt=null;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},2600)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pad').hidden){$('lb').hidden=true;if(!$('dlg').hidden){$('dlg').hidden=true;renderState()}}});
 $('rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(b){rt=b.dataset.rt;renderRef()}});
-function showTab(id){if(innerWidth>=1000)return;document.querySelectorAll('.dash>.col').forEach(c=>c.classList.toggle('on',c.id===id));document.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pt===id));if(id==='logcol')renderLog(true)}
+function showTab(id){if(innerWidth>=1000)return;document.querySelectorAll('.dash>.col').forEach(c=>c.classList.toggle('on',c.id===id));document.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pt===id));if(id==='logcol')renderLog(true);if(id==='ref')growAll($('rbody'))}
 $('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b)showTab(b.dataset.pt)});
 addEventListener('resize',()=>document.documentElement.style.setProperty('--toph',$('top').offsetHeight+'px'));
 
