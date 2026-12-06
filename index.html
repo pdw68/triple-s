@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Triple-S">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#e3d7bd">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -27,8 +27,8 @@
 /* Lamplight: ink-blue night, warm paper-coloured text */
 :root[data-theme=dark]{--desk:#13151d;--paper:#191c27;--sheet:#1f2230;--ink:#ebe3cf;--faded:#a59d8a;--rule:#363a4c;--hi:#272b3a;--brass:#d8ad3f;--onbrass:#1a1508;--indigo:#5866b0;--onind:#fff;--yes:#74c2a7;--no:#e68b7f;--sel:#3b4266;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.45 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;position:fixed;inset:0;background:var(--desk);color:var(--ink);font:16px/1.45 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 ::placeholder{color:var(--faded);opacity:.8}
@@ -57,7 +57,7 @@ label.l{display:block;font-size:13px;color:var(--faded);margin:6px 0 2px}
 .seg button[aria-pressed=true]{background:var(--indigo);color:var(--onind)}
 
 /* top bar */
-.top{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--paper);border-bottom:1px solid var(--rule);padding-top:max(8px,env(safe-area-inset-top))}
+.top{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--paper);border-bottom:1px solid var(--rule);padding-top:max(8px,calc(env(safe-area-inset-top) + 14px));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
 .brand{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:.01em;margin-right:4px}
 .brand span{color:var(--brass)}
 #camp{width:auto;max-width:240px}
@@ -116,6 +116,7 @@ label.l{display:block;font-size:13px;color:var(--faded);margin:6px 0 2px}
 .le .d{font-size:14.5px}
 .le .nt,.le.note .r{cursor:text}
 .le textarea.ned{display:block;margin-top:4px;min-height:44px;resize:none;overflow-y:auto}
+.le .r,.le .nt{white-space:pre-wrap}
 .le .nt{font-style:italic;font-size:14.5px;margin-top:2px;padding-left:10px;border-left:2px solid var(--brass)}
 .le .acts{position:absolute;right:0;top:4px;display:flex;gap:2px;opacity:0;transition:opacity .15s}
 .le:hover .acts,.le:focus-within .acts{opacity:1}
@@ -325,7 +326,7 @@ details.npc[open] summary::before{content:"▾"}
 
 <script>
 'use strict';
-const VER=2;
+const VER=3;
 
 /* ================================================================
    TABLES — edit wording here. Each list is in die order (1 first).
@@ -833,7 +834,7 @@ function toMD(entries,title){const L=[`# ${title}`,''];
   if(e.k==='scene'){L.push('',`### ${e.r}`+(e.h?` · ${e.h}`:''),'');if(e.note)L.push(`*${e.note}*`,'');continue}
   if(e.k==='note'){L.push('',e.r,'');continue}
   let s=`- ${e.h?e.h+': ':''}**${e.r}**${e.dice?` (${e.dice}${e.phys?', my dice':''})`:''}`;L.push(s);
-  if(e.d)e.d.split('\n').forEach(x=>x&&L.push(`  - ${x}`));if(e.note)L.push(`  - *${e.note}*`)}
+  if(e.d)e.d.split('\n').forEach(x=>x&&L.push(`  - ${x}`));if(e.note)L.push(`  - *${e.note.replace(/\n+/g,' / ')}*`)}
  return L.join('\n').replace(/\n{3,}/g,'\n\n')+'\n'}
 function exportLogDlg(){const D=$('dlg');let i=-1;C.log.forEach((e,k)=>{if(e.k==='session')i=k});
  const sess=i>=0?C.log.slice(i):C.log;
