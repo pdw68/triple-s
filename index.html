@@ -215,6 +215,11 @@ details.item[open]>summary::before{content:"▾"}
  #camp{max-width:150px}
  .noteform{padding-bottom:8px}
 }
+@media (max-width:999px){
+ html.short{background:var(--paper)}
+ html.short .dash{height:calc(100% - var(--toph,54px) - 58px)}
+ html.short #tabbar{height:58px;padding-bottom:0}
+}
 @media (max-width:999px) and (min-width:600px){.dash>.col{padding-left:max(14px,8vw);padding-right:max(14px,8vw)}}
 </style></head><body>
 
@@ -323,7 +328,7 @@ details.item[open]>summary::before{content:"▾"}
 
 <script>
 'use strict';
-const VER=5;
+const VER=6;
 
 /* ================================================================
    TABLES — edit wording here. Each list is in die order (1 first).
@@ -917,9 +922,11 @@ function showTab(id){if(innerWidth>=1000)return;document.querySelectorAll('.dash
 $('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b)showTab(b.dataset.pt)});
 // iOS Home Screen apps with a see-through status bar can report a viewport shorter than the screen,
 // which leaves a gap under the tab bar. Measure the screen and fill it.
-function fitScreen(){const r=document.documentElement.style;let h=innerHeight;
- if(navigator.standalone){const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),g=sh-innerHeight;if(g>0&&g<140)h=sh}
- r.setProperty('--appH',h+'px');r.setProperty('--toph',$('top').offsetHeight+'px')}
+// iOS paints nothing in that gap except the page background, so instead keep the tab bar at the
+// bottom of the area iOS gives us, drop its home-indicator padding, and colour the gap to match the bar.
+function fitScreen(){const de=document.documentElement;let short=false;
+ if(navigator.standalone){const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),g=sh-innerHeight;short=g>8&&g<140}
+ de.classList.toggle('short',short);de.style.setProperty('--appH',innerHeight+'px');de.style.setProperty('--toph',$('top').offsetHeight+'px')}
 addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>setTimeout(fitScreen,300));fitScreen();
 
 /* ================= offline + updates ================= */
