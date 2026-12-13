@@ -328,7 +328,7 @@ details.item[open]>summary::before{content:"▾"}
 
 <script>
 'use strict';
-const VER=7;
+const VER=8;
 
 /* ================================================================
    TABLES — edit wording here. Each list is in die order (1 first).
@@ -409,11 +409,11 @@ async function load(){
  C=S.camps[S.cur];
  if(sdb)snapDaily();
 }
-function save(){$('sv').textContent='Saving…';clearTimeout(tm);tm=setTimeout(persist,350)}
+function save(){$('sv').textContent='Saving…';clearTimeout(tm);tm=setTimeout(persist,350);syncMark()}
 async function persist(){clearTimeout(tm);if(!S)return;const j=JSON.stringify(S);let ok=false;
  if(sdb){try{await DB.req(sdb,'kv','readwrite',o=>o.put(j,'state'));ok=true}catch(e){}}
  try{localStorage.setItem(KEY,j);ok=true}catch(e){}
- $('sv').textContent=ok?'Saved':'Could not save. Export a backup now.'}
+ $('sv').textContent=ok?syncLabel():'Could not save. Export a backup now.'}
 async function snapDaily(){try{const k=today(),keys=(await DB.req(sdb,'snaps','readonly',o=>o.getAllKeys())).sort();
  if(!keys.includes(k))await DB.req(sdb,'snaps','readwrite',o=>o.put(JSON.stringify(S),k));
  const all=(await DB.req(sdb,'snaps','readonly',o=>o.getAllKeys())).sort();
@@ -445,7 +445,7 @@ $('pad').addEventListener('click',e=>{const P=$('pad'),b=e.target.closest('butto
  else if(b.dataset.pa==='undo'){P._vals.pop();P._draw()}
  else if(b.dataset.pa==='cancel')closePad(null);
  else if(b.dataset.pa==='done')closePad(P._vals.slice())});
-document.addEventListener('keydown',e=>{const P=$('pad');if(P.hidden)return;
+document.addEventListener('keydown',e=>{const P=$('pad');if(P.hidden||!P._dice)return;
  const d=P._dice[Math.min(P._vals.length,P._dice.length-1)];
  if(e.key==='Escape'){e.preventDefault();closePad(null)}
  else if(e.key==='Enter'&&P._vals.length>=P._dice.length){e.preventDefault();closePad(P._vals.slice())}
@@ -900,17 +900,103 @@ async function historyDlg(){const D=$('dlg');let keys=[];if(sdb){try{keys=(await
  <div class="foot"><button class="b" data-x>Close</button></div></div>`;D.hidden=false;
  D.onclick=async e=>{if(e.target===D||e.target.closest('[data-x]')){D.hidden=true;return}const b=e.target.closest('[data-r]');if(!b)return;
   if(!confirm(`Replace all campaigns with the copy from ${b.dataset.r}? Changes since then will be lost.`))return;
-  try{const o=JSON.parse(await DB.req(sdb,'snaps','readonly',s=>s.get(b.dataset.r)));const set=S.set;S=o;S.set=Object.assign(set,{});for(const k in S.camps)norm(S.camps[k]);if(!S.camps[S.cur])S.cur=Object.keys(S.camps)[0];C=S.camps[S.cur];await persist();D.hidden=true;renderAll();toast('Restored '+b.dataset.r)}catch(err){toast('Could not restore that copy.')}}}
+  try{const o=JSON.parse(await DB.req(sdb,'snaps','readonly',s=>s.get(b.dataset.r)));const set=S.set;S=o;S.set=Object.assign(set,{});for(const k in S.camps)norm(S.camps[k]);if(!S.camps[S.cur])S.cur=Object.keys(S.camps)[0];C=S.camps[S.cur];await persist();syncMark();D.hidden=true;renderAll();toast('Restored '+b.dataset.r)}catch(err){toast('Could not restore that copy.')}}}
 $('setB').addEventListener('click',()=>{const D=$('dlg'),th=document.documentElement.dataset.theme||'light';
  D.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>Settings</h2>
  <label class="l">Dice</label><div class="seg"><button data-sd="app" aria-pressed="${S.set.dice==='app'}">App dice</button><button data-sd="mine" aria-pressed="${S.set.dice==='mine'}">My dice</button></div>
  <label class="check" style="margin-top:12px"><input type="checkbox" id="s5" ${S.set.five?'checked':''}> <span><b>Extra oracle grades</b><br><span class="sm mu">Adds Almost impossible (3d6 keep lower, 12.5% yes) and Almost certain (3d6 keep higher, 87.5% yes).</span></span></label>
  <label class="l">Theme</label><div class="seg"><button data-th="light" aria-pressed="${th!=='dark'}">Sepia</button><button data-th="dark" aria-pressed="${th==='dark'}">Lamplight</button></div>
+ <h2 style="margin-top:16px">Sync</h2><div id="syncBox">${syncBoxHTML()}</div>
  <div class="foot"><button class="b pri" data-x>Done</button></div></div>`;D.hidden=false;
  D.onclick=e=>{if(e.target===D||e.target.closest('[data-x]')){D.hidden=true;return}const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sy){syncAction(b.dataset.sy);return}
   if(b.dataset.sd){S.set.dice=b.dataset.sd;save();renderHeader();D.querySelectorAll('[data-sd]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
   if(b.dataset.th){document.documentElement.dataset.theme=b.dataset.th;localStorage.setItem('sss:theme',b.dataset.th);document.querySelector('meta[name=theme-color]').content=b.dataset.th==='dark'?'#13151d':'#e3d7bd';D.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x===b))}};
  D.onchange=e=>{if(e.target.id==='s5'){S.set.five=e.target.checked;save();renderGrades()}}});
+
+/* ================= sync through a GitHub gist =================
+   Campaigns are saved as triple-s.json in a secret gist. Each device keeps its own token (never synced or exported).
+   Saves are pushed a few seconds after a change; the gist is checked when the app opens or comes back to the front.
+   If both copies changed, the newer one wins and the other is kept under Campaign → Earlier versions. */
+const SFILE='triple-s.json',GH='https://api.github.com';
+let SY=Object.assign({token:'',gist:'',base:0,dirty:false,localAt:0,last:0,from:'',err:''},ls.get('sss:sync',{}));
+let syTm=null,syBusy=false,syApplying=false;
+const syOn=()=>!!(SY.token&&SY.gist);
+const sySave=()=>ls.set('sss:sync',SY);
+const device=()=>/iPhone/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'iPad':/Mac/.test(navigator.userAgent)?'Mac':'another device';
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+function syncLabel(){if(!syOn())return'Saved';if(SY.err)return'Saved · sync problem';if(SY.dirty)return'Saved · syncing soon';return SY.last?'Synced '+hm(SY.last):'Saved'}
+function syncStatus(){const sv=$('sv');if(sv&&!/Saving/.test(sv.textContent))sv.textContent=syncLabel();const b=$('syncBox');if(b)b.innerHTML=syncBoxHTML()}
+function syncMark(){if(!syOn()||syApplying)return;SY.dirty=true;SY.localAt=Date.now();sySave();clearTimeout(syTm);syTm=setTimeout(syncPush,4000)}
+async function gh(path,opt={}){const r=await fetch(GH+path,Object.assign({cache:'no-store'},opt,{headers:Object.assign({'Authorization':'Bearer '+SY.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},opt.body?{'Content-Type':'application/json'}:{})}));
+ if(r.status===401)throw new Error('GitHub did not accept the token (it may have expired).');
+ if(r.status===404)throw new Error('The sync gist was not found. Disconnect and connect again.');
+ if(!r.ok)throw new Error('GitHub error '+r.status);return r.json()}
+async function readGist(g){const f=g.files&&g.files[SFILE];if(!f)return null;
+ const txt=f.truncated?await(await fetch(f.raw_url,{cache:'no-store'})).text():f.content;
+ const o=JSON.parse(txt);return o&&o.camps?o:null}
+async function getRemote(){return readGist(await gh('/gists/'+SY.gist))}
+const payload=at=>JSON.stringify({app:'triple-s',v:1,savedAt:at,device:device(),camps:S.camps});
+async function keepCopy(camps,label){if(!sdb)return;try{await DB.req(sdb,'snaps','readwrite',o=>o.put(JSON.stringify({cur:S.cur,camps,set:S.set}),`${today()} ${label}`))}catch(e){}}
+function applyRemote(r){syApplying=true;
+ S.camps=r.camps;for(const k in S.camps)norm(S.camps[k]);if(!S.camps[S.cur])S.cur=Object.keys(S.camps)[0];C=S.camps[S.cur];
+ SY.base=SY.localAt=r.savedAt;SY.dirty=false;SY.last=Date.now();SY.from=r.device||'';SY.err='';sySave();
+ persist();batch=[];renderAll();syApplying=false;toast('Updated with changes from '+(r.device||'another device'))}
+// combine two copies: every campaign from both; for a campaign on both, the newer copy's lists and settings, with both logs combined
+function mergeCamps(loc,rem,remoteNewer){const out={},ids=new Set([...Object.keys(loc),...Object.keys(rem)]);
+ for(const id of ids){const a=loc[id],b=rem[id];if(!a||!b){out[id]=JSON.parse(JSON.stringify(a||b));continue}
+  const win=JSON.parse(JSON.stringify(remoteNewer?b:a)),seen=new Map();[...a.log,...b.log].forEach(e=>{if(!seen.has(e.id))seen.set(e.id,e)});
+  win.log=[...seen.values()].sort((x,y)=>x.t-y.t);out[id]=win}
+ return out}
+async function syncPush(){if(!syOn()||!SY.dirty)return;if(syBusy){clearTimeout(syTm);syTm=setTimeout(syncPush,3000);return}
+ syBusy=true;const at=SY.localAt||Date.now();
+ try{const r=await getRemote();
+  let pushAt=at;
+  if(r&&r.savedAt>SY.base){ // both devices changed since the last sync: merge, newest settings win, logs combined
+   const remoteNewer=r.savedAt>at;await keepCopy(remoteNewer?S.camps:r.camps,remoteNewer?`before merge ${hm(Date.now())}`:`from ${r.device||'other device'} ${hm(r.savedAt)}`);
+   syApplying=true;S.camps=mergeCamps(S.camps,r.camps,remoteNewer);for(const k in S.camps)norm(S.camps[k]);if(!S.camps[S.cur])S.cur=Object.keys(S.camps)[0];C=S.camps[S.cur];
+   persist();batch=[];renderAll();syApplying=false;pushAt=Date.now();toast('Both devices had changes; merged them.')}
+  await gh('/gists/'+SY.gist,{method:'PATCH',body:JSON.stringify({files:{[SFILE]:{content:payload(pushAt)}}})});
+  SY.localAt=Math.max(SY.localAt,pushAt);
+  SY.base=pushAt;SY.last=Date.now();SY.err='';if(SY.localAt<=pushAt)SY.dirty=false;sySave()}
+ catch(e){SY.err=e.message||'Could not reach GitHub';sySave()}
+ finally{syBusy=false;syncStatus();if(SY.dirty&&!SY.err){clearTimeout(syTm);syTm=setTimeout(syncPush,4000)}}}
+async function syncPull(){if(!syOn()||syBusy)return;if(SY.dirty)return syncPush();
+ syBusy=true;try{const r=await getRemote();if(r&&r.savedAt>SY.base)applyRemote(r);else{SY.last=Date.now();SY.err='';sySave()}}
+ catch(e){SY.err=e.message||'Could not reach GitHub';sySave()}finally{syBusy=false;syncStatus()}}
+async function syncConnect(token){SY.token=token.trim();SY.err='';
+ try{await gh('/user');let found=null;
+  for(let page=1;page<=5&&!found;page++){const list=await gh(`/gists?per_page=100&page=${page}`);if(!list.length)break;found=list.find(g=>g.files&&g.files[SFILE])}
+  if(found){SY.gist=found.id;const r=await getRemote();
+   const blank=Object.values(S.camps).every(c=>!c.log.length&&!c.threads.length&&!c.npcsA.length&&!c.npcsC.length&&!c.places.length&&!c.factions.length);
+   if(r&&(blank||await choose(`Synced campaigns were found (last saved ${new Date(r.savedAt).toLocaleString()} on ${r.device||'another device'}). Which copy should both devices use?`,'Use the synced copy','Use this device’s campaigns'))){
+    await keepCopy(S.camps,'before first sync');applyRemote(r)}
+   else{SY.base=0;SY.dirty=true;SY.localAt=Date.now();sySave();await syncPush()}}
+  else{const at=Date.now();const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Triple-S campaigns (sync)',public:false,files:{[SFILE]:{content:payload(at)}}})});
+   SY.gist=g.id;SY.base=SY.localAt=at;SY.dirty=false;SY.last=Date.now()}
+  sySave();toast('Sync is on')}
+ catch(e){SY.err=e.message||'Could not reach GitHub';if(!SY.gist)SY.token='';sySave();toast(SY.err)}
+ syncStatus()}
+function choose(msg,yes,no){return new Promise(res=>{const P=$('pad');P._dice=null;P.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>Choose a copy</h2><p>${esc(msg)}</p><p class="sm mu" style="margin-top:6px">The copy you don't choose is kept under Campaign → Earlier versions.</p>
+ <div class="foot"><button class="b" data-c="0">${esc(no)}</button><button class="b pri" data-c="1">${esc(yes)}</button></div></div>`;P.hidden=false;
+ P.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;P.hidden=true;P.innerHTML='';P.onclick=null;res(b.dataset.c==='1')}})}
+function syncBoxHTML(){
+ if(syOn())return`<p class="sm">${SY.err?`<span class="no">${esc(SY.err)}</span>`:`Sync is on. ${SY.last?'Last synced '+hm(SY.last)+'.':''}`}</p>
+  <p class="sm mu">Campaigns sync through a secret GitHub gist. Card images stay on each device.</p>
+  <div class="foot" style="justify-content:flex-start"><button class="b" data-sy="now">Sync now</button><button class="b dng" data-sy="off">Turn off sync</button></div>`;
+ return`<p class="sm mu">Keep campaigns in step between your Mac and iPhone through a secret GitHub gist.</p>
+ <ol class="sm" style="padding-left:20px;margin:6px 0">
+  <li><a href="https://github.com/settings/tokens/new?scopes=gist&description=Triple-S%20sync" target="_blank" rel="noopener">Create a GitHub token</a> with only the <b>gist</b> box ticked. Pick an expiration you're happy with, or none.</li>
+  <li>Copy the token and paste it below. Use the same token on each device.</li></ol>
+ ${SY.err?`<p class="sm no">${esc(SY.err)}</p>`:''}
+ <div class="row nw"><input type="text" id="syTok" placeholder="ghp_…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="b pri" data-sy="on">Connect</button></div>`}
+async function syncAction(a){
+ if(a==='on'){const t=($('syTok')||{}).value||'';if(!t.trim()){toast('Paste your token first');return}$('syncBox').innerHTML='<p class="sm mu">Connecting…</p>';await syncConnect(t)}
+ if(a==='now'){SY.err='';if(SY.dirty)await syncPush();else await syncPull();toast(SY.err||'Synced')}
+ if(a==='off'){if(!confirm('Turn off sync on this device? Your campaigns stay here and in the gist; this device just stops syncing.'))return;SY={token:'',gist:'',base:0,dirty:false,localAt:0,last:0,from:'',err:''};sySave();syncStatus()}
+ syncStatus()}
+document.addEventListener('visibilitychange',()=>{if(!syOn())return;if(document.visibilityState==='visible')syncPull();else if(SY.dirty){clearTimeout(syTm);syncPush()}});
+addEventListener('online',()=>{if(syOn())SY.dirty?syncPush():syncPull()});
 
 /* ================= misc UI ================= */
 function lightbox(src,alt){const L=$('lb');L.innerHTML=`<img src="${src}" alt="${esc(alt||'')}">`;L.hidden=false}
@@ -940,7 +1026,7 @@ $('ver').textContent='v'+VER;
 /* ================= start ================= */
 (async()=>{
  await load();await openDecks();
- renderAll();$('sv').textContent='Saved';if(document.documentElement.dataset.theme==='dark')document.querySelector('meta[name=theme-color]').content='#13151d';
+ renderAll();$('sv').textContent=syncLabel();if(syOn())syncPull();if(document.documentElement.dataset.theme==='dark')document.querySelector('meta[name=theme-color]').content='#13151d';
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
  setTimeout(chkUpd,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});
 })();
