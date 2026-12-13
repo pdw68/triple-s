@@ -28,7 +28,7 @@
 :root[data-theme=dark]{--desk:#13151d;--paper:#191c27;--sheet:#1f2230;--ink:#ebe3cf;--faded:#a59d8a;--rule:#363a4c;--hi:#272b3a;--brass:#d8ad3f;--onbrass:#1a1508;--indigo:#5866b0;--onind:#fff;--yes:#74c2a7;--no:#e68b7f;--sel:#3b4266;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%;overscroll-behavior:none}
-body{margin:0;position:fixed;top:0;left:0;right:0;height:var(--appH,100%);background:var(--desk);color:var(--ink);font:16px/1.45 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+body{margin:0;position:fixed;inset:0;background:var(--desk);color:var(--ink);font:16px/1.45 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 ::placeholder{color:var(--faded);opacity:.8}
@@ -328,7 +328,7 @@ details.item[open]>summary::before{content:"▾"}
 
 <script>
 'use strict';
-const VER=6;
+const VER=7;
 
 /* ================================================================
    TABLES — edit wording here. Each list is in die order (1 first).
@@ -924,9 +924,10 @@ $('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');i
 // which leaves a gap under the tab bar. Measure the screen and fill it.
 // iOS paints nothing in that gap except the page background, so instead keep the tab bar at the
 // bottom of the area iOS gives us, drop its home-indicator padding, and colour the gap to match the bar.
+// The page itself (body, pinned to the visible area) tells us how tall that area really is; innerHeight may not.
 function fitScreen(){const de=document.documentElement;let short=false;
- if(navigator.standalone){const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),g=sh-innerHeight;short=g>8&&g<140}
- de.classList.toggle('short',short);de.style.setProperty('--appH',innerHeight+'px');de.style.setProperty('--toph',$('top').offsetHeight+'px')}
+ if(navigator.standalone){const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),g=sh-document.body.getBoundingClientRect().height;short=g>8&&g<140}
+ de.classList.toggle('short',short);de.style.setProperty('--toph',$('top').offsetHeight+'px')}
 addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>setTimeout(fitScreen,300));fitScreen();
 
 /* ================= offline + updates ================= */
