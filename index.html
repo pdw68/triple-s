@@ -328,7 +328,7 @@ details.item[open]>summary::before{content:"▾"}
 
 <script>
 'use strict';
-const VER=8;
+const VER=9;
 
 /* ================================================================
    TABLES — edit wording here. Each list is in die order (1 first).
@@ -727,15 +727,24 @@ function clocksHTML(){
   <div class="row"><button class="b tiny" data-tp="1">Mark progress</button><button class="b tiny" data-tp="-1">Undo step</button><span class="sp grow"></span><button class="b tiny gold" data-tc="${t.id}">Conclude (${GR[g].t})</button></div></div>`}).join(''):'<p class="empty">Ten boxes; each concrete, successful step fills some.</p>'}`}
 function factionsHTML(){
  return`<div class="sec-h"><h3>Factions</h3><span class="mu sm">Three or four per region</span><span class="sp grow"></span><button class="b tiny" data-ft="">Faction turn</button><button class="b tiny pri" data-add="factions">Add</button></div>
- ${C.factions.length?C.factions.map(f=>`<div class="item" data-fk="${f.id}"><div class="row top2">${fld('factions',f.id,'name',f.name,'Faction name','nm grow')}<button class="b tiny ghost dng" data-del="factions:${f.id}">×</button></div>
+ ${C.factions.length?C.factions.map(factionHTML).join(''):'<p class="empty">A group with a goal of its own. Others stay in the background until they matter.</p>'}`}
+const FACF=[['goal','Goal'],['res','Special resources'],['agenda','Agenda'],['rel','Relations']];
+function factionHTML(f){const o=openSet.has(f.id),ed=editSet.has(f.id),cs=f.cs||4,cf=f.cf||0;
+ const pips=`<div class="segs" style="margin:0">${Array.from({length:5},(_,k)=>`<button data-fst="${k+1}" class="${k<f.strength?'on':''}" aria-label="Strength ${k+1}"></button>`).join('')}</div>`;
+ const head=`<details class="item" data-open="${f.id}" data-fk="${f.id}" ${o?'open':''}><summary><b>${esc(f.name||'Unnamed faction')}</b><span class="mu sm">Strength ${f.strength}${cf?` · agenda ${cf}/${cs}`:''}</span></summary>`;
+ if(!ed){const rows=FACF.filter(([k])=>(f[k]||'').trim());
+  return head+`<div class="view">${rows.map(([k,t])=>`<p><span class="k">${t}</span>${esc(f[k])}</p>`).join('')||'<p class="empty">Nothing discovered yet.</p>'}
+  <span class="k" style="margin-top:6px">Agenda clock ${cf}/${cs}${cf>=cs?' · full':''}</span>${segs(cs,cf,'data-fcs')}
+  <div class="row" style="margin-top:6px"><button class="b tiny" data-ed="${f.id}">Edit</button><button class="b tiny gold" data-ft="${f.id}">Faction turn</button></div></div></details>`}
+ return head+`<label class="l">Name</label>${fld('factions',f.id,'name',f.name,'Faction name','nm')}
   <label class="l">Goal</label>${fld('factions',f.id,'goal',f.goal,'What it wants in the long term')}
-  <div class="row" style="margin-top:6px"><span class="sm">Strength</span><div class="segs" style="margin:0">${Array.from({length:5},(_,k)=>`<button data-fst="${k+1}" class="${k<f.strength?'on':''}" aria-label="Strength ${k+1}"></button>`).join('')}</div><span class="sm mu">${f.strength}/5</span></div>
+  <div class="row" style="margin-top:6px"><span class="sm">Strength</span>${pips}<span class="sm mu">${f.strength}/5</span></div>
   <label class="l">Special resources</label>${fld('factions',f.id,'res',f.res,'A bought magistrate, a ship, a secret')}
   <label class="l">Agenda</label>${fld('factions',f.id,'agenda',f.agenda,'The next concrete step')}
-  <div class="row"><span class="sm mu">Agenda clock</span><select data-l="factions" data-i="${f.id}" data-f="cs" data-num style="width:70px">${[4,6,8].map(n=>`<option ${(f.cs||4)===n?'selected':''}>${n}</option>`).join('')}</select></div>
-  ${segs(f.cs||4,f.cf||0,'data-fcs')}
+  <div class="row" style="margin-top:6px"><span class="sm mu">Agenda clock</span><select data-l="factions" data-i="${f.id}" data-f="cs" data-num style="width:70px">${[4,6,8].map(n=>`<option ${cs===n?'selected':''}>${n}</option>`).join('')}</select></div>
+  ${segs(cs,cf,'data-fcs')}
   <label class="l">Relations</label>${fld('factions',f.id,'rel',f.rel,'Allies, rivals, business partners')}
-  <div class="row" style="margin-top:8px"><button class="b tiny gold" data-ft="${f.id}">Faction turn</button></div></div>`).join(''):'<p class="empty">A group with a goal of its own. Others stay in the background until they matter.</p>'}`}
+  <div class="row" style="margin-top:8px"><button class="b tiny pri" data-ed="${f.id}">Done</button><span class="sp grow"></span><button class="b tiny dng" data-del="factions:${f.id}">Delete</button></div></details>`}
 function decksHTML(){
  if(!dkCur||!decks.some(d=>d.id===dkCur))dkCur=decks[0]?decks[0].id:null;
  const d=decks.find(x=>x.id===dkCur);let play='';
@@ -777,7 +786,7 @@ $('rbody').addEventListener('click',async e=>{const b=e.target.closest('button,i
  if(ds.ls){lsub=ds.ls;renderRef();return}
  if(ds.ed){editSet.has(ds.ed)?editSet.delete(ds.ed):editSet.add(ds.ed);openSet.add(ds.ed);renderRef();return}
  if(ds.nt){npcTab=ds.nt;renderRef();return}
- if(ds.add){const it=LISTS[ds.add]();C[ds.add].push(it);if(ds.add.startsWith('npcs')||ds.add==='places'){openSet.add(it.id);editSet.add(it.id)}save();renderRef();
+ if(ds.add){const it=LISTS[ds.add]();C[ds.add].push(it);if(ds.add.startsWith('npcs')||ds.add==='places'||ds.add==='factions'){openSet.add(it.id);editSet.add(it.id)}save();renderRef();
   const n=$('rbody').querySelector(`[data-i="${it.id}"]`);if(n)n.focus();return}
  if(ds.del){const[l,i]=ds.del.split(':');if(!b.dataset.arm&&l!=='threads'){const t0=b.textContent;b.dataset.arm='1';b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=t0}},3000);return}
   C[l]=C[l].filter(x=>x.id!==i);if(C.focus===i)C.focus=null;save();renderRef();renderState();return}
