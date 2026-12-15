@@ -98,6 +98,19 @@ label.l{display:block;font-size:13px;color:var(--faded);margin:6px 0 2px}
 .die.d6{background:#7a5a12}.die.d4{background:var(--no)}
 :root[data-theme=dark] .die.d6{background:#9c7616}
 .pips{display:flex;justify-content:center;gap:4px;margin-top:4px}
+.srow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px}
+.mini{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;background:var(--paper);border-radius:10px;padding:6px 4px}
+.mini .lbl{width:100%;text-align:center;font-size:12.5px;color:var(--faded);line-height:1}
+.mini .die{width:40px;height:40px;border-radius:9px}.mini .die .val{font-size:19px}
+.mini>.val{font-family:var(--serif);font-size:24px;font-weight:700;line-height:1}
+.mini .pips{margin:0;flex-direction:column;gap:2px}.mini .pips i{width:9px;height:9px}
+.dq{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}.dq button{padding:4px 0;min-height:32px;font-size:14px}
+.padgrid.n12{grid-template-columns:repeat(6,1fr)}
+.md h3{font-size:19px;margin:10px 0 4px}.md h4{font-size:17px;margin:8px 0 4px}.md h5{font-size:15px;margin:8px 0 2px;text-transform:uppercase;letter-spacing:.04em;color:var(--faded)}
+.md p{margin:4px 0}.md ul,.md ol{margin:4px 0;padding-left:22px}.md hr{border:0;border-top:1px solid var(--rule);margin:10px 0}
+.md code{font-family:var(--mono);font-size:13px;background:var(--hi);padding:0 3px;border-radius:3px}
+.md table{border-collapse:collapse;margin:6px 0;font-size:14.5px}.md th,.md td{border:1px solid var(--rule);padding:3px 8px;text-align:left}.md th{background:var(--hi)}
+textarea.mdedit{font-family:var(--mono);font-size:13.5px;min-height:160px}
 .pips i{width:12px;height:12px;border-radius:50%;border:2px solid var(--brass)}
 .pips i.on{background:var(--brass)}
 .focus{font-size:14px;margin-top:6px}
@@ -207,7 +220,7 @@ details.item[open]>summary::before{content:"▾"}
  .dash>.col{height:100%;border:0}
  .dash>.col:not(.on){display:none!important}
  #logcol.on{display:flex}
- #tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:absolute;left:0;right:0;bottom:0;height:calc(58px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid var(--rule);z-index:10}
+ #tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:absolute;left:0;right:0;bottom:0;height:calc(58px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid var(--rule);z-index:10}
  #tabbar button{border:0;background:none;font-weight:700;font-size:16px;cursor:pointer;color:var(--faded)}
  #tabbar button[aria-selected=true]{color:var(--indigo);box-shadow:inset 0 3px 0 var(--indigo)}
  :root[data-theme=dark] #tabbar button[aria-selected=true]{color:#9aa6e6;box-shadow:inset 0 3px 0 #9aa6e6}
@@ -259,23 +272,12 @@ details.item[open]>summary::before{content:"▾"}
 
  <div class="card">
   <h2>Scene <span class="sp"></span><span class="mu sm" id="scn"></span></h2>
-  <div class="state" style="margin-bottom:8px">
-   <div class="gauge">
-    <div class="lbl">Twist Die</div>
-    <div class="die" id="twd"><span class="val" id="twv">d8</span></div>
-    <div class="ctl"><button class="b tiny" id="twDown" title="Step the Twist Die down">−</button><button class="b tiny" id="twUp" title="Step the Twist Die up">+</button></div>
-   </div>
-   <div class="gauge">
-    <div class="lbl">Tension</div>
-    <div class="val" id="tnv">1</div>
-    <div class="pips" id="tnp"><i></i><i></i><i></i></div>
-    <div class="ctl"><button class="b tiny" id="tnDown" title="Lower Tension">−</button><button class="b tiny" id="tnUp" title="Raise Tension">+</button></div>
-   </div>
+  <div class="srow">
+   <div class="mini"><span class="lbl">Twist Die</span><button class="b tiny" id="twDown" title="Step the Twist Die down">−</button><span class="die" id="twd"><span class="val" id="twv">d8</span></span><button class="b tiny" id="twUp" title="Step the Twist Die up">+</button></div>
+   <div class="mini"><span class="lbl">Tension</span><button class="b tiny" id="tnDown" title="Lower Tension">−</button><span class="val" id="tnv">1</span><span class="pips" id="tnp"><i></i><i></i><i></i></span><button class="b tiny" id="tnUp" title="Raise Tension">+</button></div>
   </div>
-
   <label class="vh" for="pred">Prediction</label><input type="text" id="pred" placeholder="How do you expect the next scene to begin?" autocomplete="off">
-  <div class="row" style="margin-top:6px"><button class="b pri grow" id="sceneB">Start scene (Scene Test)</button></div>
-  <div class="row" style="margin-top:6px"><button class="b grow" id="endSceneB">End scene…</button></div>
+  <div class="row nw" style="margin-top:6px"><button class="b pri grow" id="sceneB" title="Runs the Scene Test">Start scene</button><button class="b" id="endSceneB">End scene…</button></div>
   <p class="focus" id="focusLine"></p>
  </div>
 
@@ -283,6 +285,12 @@ details.item[open]>summary::before{content:"▾"}
   <h2>Inspiration</h2>
   <label class="vh" for="insp">Source</label><select id="insp"></select>
   <div class="grades" id="inspBtns" style="grid-template-columns:1fr 1fr"></div>
+ </div>
+
+ <div class="card">
+  <h2>Dice</h2>
+  <form class="row nw" id="dxF"><label class="vh" for="dx">Dice to roll</label><input type="text" id="dx" placeholder="e.g. 2d6+2" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="b pri">Roll</button></form>
+  <div class="dq"><button class="b" data-dq="4">d4</button><button class="b" data-dq="6">d6</button><button class="b" data-dq="8">d8</button><button class="b" data-dq="10">d10</button><button class="b" data-dq="12">d12</button><button class="b" data-dq="20">d20</button><button class="b" data-dq="100">d100</button></div>
  </div>
 </section>
 
@@ -304,8 +312,8 @@ details.item[open]>summary::before{content:"▾"}
 <section class="col" id="ref" aria-label="Reference">
  <div class="tabs" role="tablist" id="rtabs">
   <button role="tab" data-rt="lists" aria-selected="true">Lists</button>
-  <button role="tab" data-rt="clocks" aria-selected="false">Clocks &amp; Tracks</button>
-  <button role="tab" data-rt="factions" aria-selected="false">Factions</button>
+  <button role="tab" data-rt="trackers" aria-selected="false">Trackers</button>
+  <button role="tab" data-rt="notes" aria-selected="false">Notes</button>
   <button role="tab" data-rt="decks" aria-selected="false">Decks</button>
  </div>
  <div id="rbody"></div>
@@ -315,6 +323,7 @@ details.item[open]>summary::before{content:"▾"}
 <nav id="tabbar" role="tablist" aria-label="Panels">
  <button role="tab" data-pt="play" aria-selected="true">Play</button>
  <button role="tab" data-pt="logcol" aria-selected="false">Log</button>
+ <button role="tab" data-pt="notes" aria-selected="false">Notes</button>
  <button role="tab" data-pt="ref" aria-selected="false">Reference</button>
 </nav>
 
@@ -328,7 +337,7 @@ details.item[open]>summary::before{content:"▾"}
 
 <script>
 'use strict';
-const VER=9;
+const VER=10;
 
 /* ================================================================
    TABLES — edit wording here. Each list is in die order (1 first).
@@ -396,7 +405,7 @@ let sdb=null,ddb=null,S=null,C=null,tm=null;
 
 function blankCamp(name){return{id:uid(),name,created:Date.now(),twist:8,tension:1,session:1,scene:0,nextNote:'',
  log:[],
- npcsA:[],npcsC:[],places:[],threads:[],focus:null,clocks:[],tracks:[],factions:[]}}
+ npcsA:[],npcsC:[],places:[],threads:[],focus:null,clocks:[],tracks:[],factions:[],notes:[]}}
 function norm(c){const b=blankCamp(c.name||'Campaign');for(const k in b)if(c[k]===undefined)c[k]=b[k];if(![8,6,4].includes(c.twist))c.twist=8;c.tension=Math.min(3,Math.max(1,+c.tension||1));return c}
 async function load(){
  sdb=await DB.open('triple-s',1,d=>{if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('snaps'))d.createObjectStore('snaps')});
@@ -434,18 +443,21 @@ function openPad(title,dice){
   P.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="padT"><h2 id="padT">${esc(title)}</h2>
   <p class="mu sm">${done?'All dice entered. Press Done (or Enter).':`Enter ${esc(d.label||'the die')} (d${d.s})${dice.length>1?` · die ${i+1} of ${dice.length}`:''}`}</p>
   <div class="chips">${dice.map((x,k)=>`<span class="c${k===i?' cur':''}"><b>${k<vals.length?vals[k]:'–'}</b><small>${esc(x.label||'d'+x.s)}</small></span>`).join('')}</div>
-  <div class="padgrid n${d.s}">${done?'':Array.from({length:d.s},(_,k)=>`<button data-pv="${k+1}">${k+1}</button>`).join('')}</div>
+  ${done?'':d.s>20?`<div class="row nw" style="margin:12px 0"><input type="number" id="padNum" min="1" max="${d.s}" inputmode="numeric" placeholder="1–${d.s}"><button class="b" data-pa="num">Enter</button></div>`:`<div class="padgrid n${d.s}">${Array.from({length:d.s},(_,k)=>`<button data-pv="${k+1}">${k+1}</button>`).join('')}</div>`}
   <div class="foot"><button class="b" data-pa="cancel">Cancel</button><button class="b" data-pa="undo" ${vals.length?'':'disabled'}>Undo</button><button class="b pri" data-pa="done" ${done?'':'disabled'}>Done</button></div></div>`;
-  const f=P.querySelector(done?'[data-pa=done]':'[data-pv]');if(f)f.focus()};
+  const f=P.querySelector(done?'[data-pa=done]':'#padNum,[data-pv]');if(f)f.focus()};
  P._vals=vals;P._dice=dice;P._draw=draw;P.hidden=false;draw();
 }
 function closePad(v){const P=$('pad');P.hidden=true;P.innerHTML='';const r=padRes;padRes=null;if(r)r(v)}
 $('pad').addEventListener('click',e=>{const P=$('pad'),b=e.target.closest('button');if(!b)return;
  if(b.dataset.pv){if(P._vals.length<P._dice.length){P._vals.push(+b.dataset.pv);P._draw()}}
+ else if(b.dataset.pa==='num')padNum();
  else if(b.dataset.pa==='undo'){P._vals.pop();P._draw()}
  else if(b.dataset.pa==='cancel')closePad(null);
  else if(b.dataset.pa==='done')closePad(P._vals.slice())});
+function padNum(){const P=$('pad'),inp=$('padNum'),d=P._dice[P._vals.length],v=Math.round(+inp.value);if(!d||!(v>=1&&v<=d.s)){inp.focus();return}P._vals.push(v);P._draw()}
 document.addEventListener('keydown',e=>{const P=$('pad');if(P.hidden||!P._dice)return;
+ if(e.target.id==='padNum'){if(e.key==='Enter'){e.preventDefault();padNum()}else if(e.key==='Escape'){e.preventDefault();closePad(null)}return}
  const d=P._dice[Math.min(P._vals.length,P._dice.length-1)];
  if(e.key==='Escape'){e.preventDefault();closePad(null)}
  else if(e.key==='Enter'&&P._vals.length>=P._dice.length){e.preventDefault();closePad(P._vals.slice())}
@@ -659,7 +671,7 @@ function renderRef(){
  document.querySelectorAll('[data-rt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.rt===rt));
  const B=$('rbody');const fo=document.activeElement&&B.contains(document.activeElement)?document.activeElement:null;
  const fk=fo&&fo.dataset.f?`[data-l="${fo.dataset.l}"][data-i="${fo.dataset.i}"][data-f="${fo.dataset.f}"]`:null;
- B.innerHTML=rt==='lists'?listsHTML():rt==='clocks'?clocksHTML():rt==='factions'?factionsHTML():decksHTML();
+ B.innerHTML=rt==='lists'?listsHTML():rt==='trackers'?clocksHTML()+factionsHTML():rt==='notes'?notesHTML():decksHTML();
  growAll(B);if(fk){const n=B.querySelector(fk);if(n)n.focus()}
 }
 const fld=(l,i,f,v,ph,cls)=>`<input type="text" data-l="${l}" data-i="${i}" data-f="${f}" value="${esc(v)}" placeholder="${esc(ph)}" class="${cls||''}" autocomplete="off">`;
@@ -745,6 +757,32 @@ function factionHTML(f){const o=openSet.has(f.id),ed=editSet.has(f.id),cs=f.cs||
   ${segs(cs,cf,'data-fcs')}
   <label class="l">Relations</label>${fld('factions',f.id,'rel',f.rel,'Allies, rivals, business partners')}
   <div class="row" style="margin-top:8px"><button class="b tiny pri" data-ed="${f.id}">Done</button><span class="sp grow"></span><button class="b tiny dng" data-del="factions:${f.id}">Delete</button></div></details>`}
+function notesHTML(){
+ return`<div class="sec-h"><h3>Notes</h3><span class="mu sm">Character, system, setting…</span><span class="sp grow"></span><button class="b tiny pri" data-add="notes">Add page</button></div>
+ ${C.notes.length?C.notes.map(noteHTML).join(''):'<p class="empty">Pages for this campaign: a character sheet, rules you keep looking up, setting notes. Supports light Markdown.</p>'}`}
+function noteHTML(n){const o=openSet.has(n.id),ed=editSet.has(n.id);
+ const head=`<details class="item" data-open="${n.id}" ${o?'open':''}><summary><b>${esc(n.title||'Untitled')}</b></summary>`;
+ if(!ed)return head+`<div class="view md">${n.body.trim()?md(n.body):'<p class="empty">Empty page.</p>'}</div><div class="row" style="margin-top:6px"><button class="b tiny" data-ed="${n.id}">Edit</button></div></details>`;
+ return head+`<label class="l">Title</label>${fld('notes',n.id,'title',n.title,'Character, System notes…','nm')}
+  <label class="l">Page <span class="mu">· # Heading, **bold**, *italic*, - bullets, | tables |</span></label><textarea class="ag mdedit" data-l="notes" data-i="${n.id}" data-f="body" placeholder="# Jin Hayakawa&#10;**Concept:** street-smart courier&#10;&#10;| Stat | Value |&#10;|---|---|&#10;| Grit | 2 |">${esc(n.body)}</textarea>
+  <div class="row" style="margin-top:8px"><button class="b tiny pri" data-ed="${n.id}">Done</button><span class="sp grow"></span><button class="b tiny dng" data-del="notes:${n.id}">Delete</button></div></details>`}
+// Light Markdown: headings, bold, italic, code, bullet/numbered lists, tables, rules
+function md(src){
+ const inl=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g,'$1<i>$2</i>').replace(/(^|[^\w])_([^_\s][^_]*?)_(?!\w)/g,'$1<i>$2</i>');
+ const L=src.replace(/\r/g,'').split('\n'),out=[],blk=/^(#{1,3}\s|\s*[-*+]\s|\s*\d+[.)]\s|\s*\||\s*(---+|\*\*\*+)\s*$)/;let i=0,m;
+ const cells=r=>r.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim());
+ while(i<L.length){const l=L[i];
+  if(!l.trim()){i++;continue}
+  if(m=l.match(/^(#{1,3})\s+(.*)/)){const h=m[1].length+2;out.push(`<h${h}>${inl(m[2])}</h${h}>`);i++;continue}
+  if(/^\s*(---+|\*\*\*+)\s*$/.test(l)){out.push('<hr>');i++;continue}
+  if(/^\s*[-*+]\s/.test(l)){const it=[];while(i<L.length&&/^\s*[-*+]\s/.test(L[i]))it.push(L[i++].replace(/^\s*[-*+]\s+/,''));out.push('<ul>'+it.map(x=>`<li>${inl(x)}</li>`).join('')+'</ul>');continue}
+  if(/^\s*\d+[.)]\s/.test(l)){const it=[];while(i<L.length&&/^\s*\d+[.)]\s/.test(L[i]))it.push(L[i++].replace(/^\s*\d+[.)]\s+/,''));out.push('<ol>'+it.map(x=>`<li>${inl(x)}</li>`).join('')+'</ol>');continue}
+  if(/^\s*\|/.test(l)){const rows=[];while(i<L.length&&/^\s*\|/.test(L[i]))rows.push(L[i++]);
+   const sep=rows.length>1&&/^\s*\|?[\s:|-]+\|?\s*$/.test(rows[1])&&rows[1].includes('-');
+   const head=sep?rows[0]:null,body=rows.filter((r,k)=>!(sep&&k<2));
+   out.push('<table>'+(head?'<tr>'+cells(head).map(c=>`<th>${inl(c)}</th>`).join('')+'</tr>':'')+body.map(r=>'<tr>'+cells(r).map(c=>`<td>${inl(c)}</td>`).join('')+'</tr>').join('')+'</table>');continue}
+  const p=[];do{p.push(L[i++])}while(i<L.length&&L[i].trim()&&!blk.test(L[i]));out.push(`<p>${p.map(inl).join('<br>')}</p>`)}
+ return out.join('')}
 function decksHTML(){
  if(!dkCur||!decks.some(d=>d.id===dkCur))dkCur=decks[0]?decks[0].id:null;
  const d=decks.find(x=>x.id===dkCur);let play='';
@@ -768,10 +806,11 @@ const LISTS={threads:()=>({id:uid(),text:'',w:1,dormant:false}),npcsA:()=>({id:u
  places:()=>({id:uid(),name:'',notes:'',rumors:[]}),clocks:()=>({id:uid(),name:'',size:4,filled:0}),tracks:()=>({id:uid(),name:'',diff:'normal',boxes:0}),
  factions:()=>({id:uid(),name:'',goal:'',strength:2,res:'',agenda:'',cs:4,cf:0,rel:''})};
 LISTS.npcsC=LISTS.npcsA;
+LISTS.notes=()=>({id:uid(),title:'',body:''});
 const item=(l,i)=>(C[l]||[]).find(x=>x.id===i);
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.l)return;const it=item(t.dataset.l,t.dataset.i);if(!it)return;
  it[t.dataset.f]=t.dataset.num!==undefined?+t.value:t.value;
- if(t.dataset.f==='name'){const s=t.closest('details.npc');if(s)s.querySelector('summary b').textContent=t.value||'Unnamed'}
+ if(t.dataset.f==='name'||t.dataset.f==='title'){const s=t.closest('details.item');if(s)s.querySelector('summary b').textContent=t.value||'Untitled'}
  if(t.dataset.l==='threads'&&t.dataset.i===C.focus)renderState();
  save()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.l&&t.tagName==='SELECT'){const it=item(t.dataset.l,t.dataset.i);if(it){if(t.dataset.f==='size'){it.filled=Math.min(it.filled,it.size)}if(t.dataset.f==='cs'){it.cf=Math.min(it.cf||0,it.cs)}save();renderRef()}}});
@@ -786,7 +825,7 @@ $('rbody').addEventListener('click',async e=>{const b=e.target.closest('button,i
  if(ds.ls){lsub=ds.ls;renderRef();return}
  if(ds.ed){editSet.has(ds.ed)?editSet.delete(ds.ed):editSet.add(ds.ed);openSet.add(ds.ed);renderRef();return}
  if(ds.nt){npcTab=ds.nt;renderRef();return}
- if(ds.add){const it=LISTS[ds.add]();C[ds.add].push(it);if(ds.add.startsWith('npcs')||ds.add==='places'||ds.add==='factions'){openSet.add(it.id);editSet.add(it.id)}save();renderRef();
+ if(ds.add){const it=LISTS[ds.add]();C[ds.add].push(it);if(ds.add.startsWith('npcs')||['places','factions','notes'].includes(ds.add)){openSet.add(it.id);editSet.add(it.id)}save();renderRef();
   const n=$('rbody').querySelector(`[data-i="${it.id}"]`);if(n)n.focus();return}
  if(ds.del){const[l,i]=ds.del.split(':');if(!b.dataset.arm&&l!=='threads'){const t0=b.textContent;b.dataset.arm='1';b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=t0}},3000);return}
   C[l]=C[l].filter(x=>x.id!==i);if(C.focus===i)C.focus=null;save();renderRef();renderState();return}
@@ -923,6 +962,22 @@ $('setB').addEventListener('click',()=>{const D=$('dlg'),th=document.documentEle
   if(b.dataset.th){document.documentElement.dataset.theme=b.dataset.th;localStorage.setItem('sss:theme',b.dataset.th);document.querySelector('meta[name=theme-color]').content=b.dataset.th==='dark'?'#13151d':'#e3d7bd';D.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x===b))}};
  D.onchange=e=>{if(e.target.id==='s5'){S.set.five=e.target.checked;save();renderGrades()}}});
 
+/* ================= dice roller (standard notation: 2d6+2, d20, 3d6-1, 1d8+1d4) ================= */
+function parseDice(x){x=String(x).replace(/\s+/g,'').toLowerCase();if(!x)return null;
+ if(!/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(x))return null;
+ const terms=[];let n=0;for(const m of x.matchAll(/([+-]?)(?:(\d*)d(\d+)|(\d+))/g)){const sg=m[1]==='-'?-1:1;
+  if(m[3]){const c=m[2]===''?1:+m[2],sd=+m[3];if(c<1||sd<2||sd>1000)return null;n+=c;terms.push({sg,c,s:sd})}else terms.push({sg,k:+m[4]})}
+ return n>0&&n<=100?terms:null}
+async function rollDice(expr){const t=parseDice(expr);if(!t){toast('Use standard notation, like 2d6+2 or d20');return}
+ const spec=t.flatMap(x=>x.s?Array.from({length:x.c},()=>({s:x.s,label:'d'+x.s})):[]);
+ const v=await roll('Roll '+expr.replace(/\s+/g,''),spec);if(!v)return;
+ let i=0,total=0;const parts=t.map(x=>{if(x.s){const g=v.slice(i,i+x.c);i+=x.c;const sum=g.reduce((a,b)=>a+b,0);total+=x.sg*sum;return{sg:x.sg,txt:x.c>1&&t.length>1?`[${g.join(', ')}]`:g.join(', ')}}total+=x.sg*x.k;return{sg:x.sg,txt:String(x.k)}});
+ const str=parts.map((p,k)=>(k===0?(p.sg<0?'−':''):(p.sg<0?' − ':' + '))+p.txt).join('');
+ log({k:'dice',h:'Dice · '+expr.replace(/\s+/g,''),r:String(total),dice:v.length===1&&t.length===1?'':str,phys:S.set.dice==='mine'&&v.length===1&&t.length===1?true:undefined});
+}
+$('dxF').addEventListener('submit',e=>{e.preventDefault();const x=$('dx').value.trim();if(x)act(()=>rollDice(x))});
+document.querySelectorAll('[data-dq]').forEach(b=>b.addEventListener('click',()=>act(()=>rollDice('1d'+b.dataset.dq))));
+
 /* ================= sync through a GitHub gist =================
    Campaigns are saved as triple-s.json in a secret gist. Each device keeps its own token (never synced or exported).
    Saves are pushed a few seconds after a change; the gist is checked when the app opens or comes back to the front.
@@ -1012,8 +1067,13 @@ function lightbox(src,alt){const L=$('lb');L.innerHTML=`<img src="${src}" alt="$
 $('lb').addEventListener('click',()=>{$('lb').hidden=true});
 let tt=null;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},2600)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pad').hidden){$('lb').hidden=true;if(!$('dlg').hidden){$('dlg').hidden=true;renderState()}}});
-$('rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(b){rt=b.dataset.rt;renderRef()}});
-function showTab(id){if(innerWidth>=1000)return;document.querySelectorAll('.dash>.col').forEach(c=>c.classList.toggle('on',c.id===id));document.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pt===id));if(id==='logcol')renderLog(true);if(id==='ref')growAll($('rbody'))}
+$('rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(b){rt=b.dataset.rt;if(rt!=='notes')lastRt=rt;renderRef();syncTabbar()}});
+let lastRt='lists',curCol='play';
+function showTab(id){if(innerWidth>=1000)return;let col=id;
+ if(id==='notes'){col='ref';if(rt!=='notes'){rt='notes';renderRef()}}else if(id==='ref'&&rt==='notes'){rt=lastRt;renderRef()}
+ curCol=col;document.querySelectorAll('.dash>.col').forEach(c=>c.classList.toggle('on',c.id===col));syncTabbar();
+ if(col==='logcol')renderLog(true);if(col==='ref')growAll($('rbody'))}
+function syncTabbar(){const id=curCol==='ref'&&rt==='notes'?'notes':curCol;document.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.pt===id))}
 $('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b)showTab(b.dataset.pt)});
 // iOS Home Screen apps with a see-through status bar can report a viewport shorter than the screen,
 // which leaves a gap under the tab bar. Measure the screen and fill it.
