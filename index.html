@@ -121,26 +121,27 @@ textarea.mdedit{font-family:var(--mono);font-size:13.5px;min-height:160px}
 #banner{margin:10px 16px 0;padding:8px 12px;border-left:4px solid var(--brass);background:var(--hi);border-radius:6px;font-size:15px}
 #log{flex:1;overflow-y:auto;padding:8px 16px 16px}
 #log:empty::before{content:"Rolls, draws and notes will appear here.";color:var(--faded);display:block;padding:20px 0}
-.le{position:relative;padding:6px 64px 6px 0;border-bottom:1px solid var(--hi)}
-.le .h{font-size:14px;color:var(--faded)}
-.le .r{font-weight:700}
-.le .dice{font-family:var(--mono);font-size:12.5px;color:var(--faded);margin-left:6px;white-space:nowrap}
-.le .phys{font-size:12px;color:var(--brass);margin-left:4px}
-.le .d{font-size:14px;color:var(--faded)}
-.le .nt,.le.note .r{cursor:text}
-.le textarea.ned{display:block;margin-top:4px;min-height:44px;resize:none;overflow-y:auto}
-.le .r,.le .nt{white-space:pre-wrap}
-.le .nt{margin-top:4px}
-.le .acts{position:absolute;right:0;top:4px;display:flex;gap:2px;opacity:0;transition:opacity .15s}
+.le{position:relative;padding:2px 96px 2px 0;max-width:46rem;margin:0 auto}
+.le .mech{border-left:2px solid var(--rule);padding:1px 0 1px 10px;margin:6px 0;font-size:14px;color:var(--faded);line-height:1.4}
+.le .mech .h{color:var(--faded)}.le .mech .ar{margin:0 5px;color:var(--rule)}
+.le .mech .r{font-weight:700;font-size:15px;color:var(--ink)}
+.le .mech .r.yes{color:var(--yes)}.le .mech .r.no{color:var(--no)}.le .mech .r.tw{color:var(--brass)}
+.le .dice{font-family:var(--mono);font-size:12px;color:var(--faded);margin-left:6px;white-space:nowrap}
+.le .phys{font-size:11px;color:var(--brass);margin-left:4px}
+.le .d{font-size:13.5px;color:var(--faded)}
+.le .nt,.le.note .r{font-family:var(--serif);font-size:17.5px;line-height:1.55;color:var(--ink);font-weight:400;margin:8px 0;white-space:pre-wrap;cursor:text}
+.le textarea.ned{display:block;margin:6px 0;min-height:52px;resize:none;overflow-y:auto;font-family:var(--serif);font-size:17px;line-height:1.5}
+.le .acts{position:absolute;right:0;top:2px;display:flex;gap:2px;opacity:0;transition:opacity .15s}
 .le:hover .acts,.le:focus-within .acts{opacity:1}
-@media(hover:none){.le .acts{opacity:.6}}
+@media(hover:none){.le{padding-right:0}.le .acts{position:static;opacity:.55;justify-content:flex-end;margin-top:-6px}.le .acts .b.tiny{min-height:24px;font-size:13px}}
 .le img.th{height:72px;border-radius:5px;display:block;margin-top:4px;cursor:zoom-in}
-.le.note .r{font-weight:400}
-.le.div{border:0;padding:14px 0 4px}
-.le.div .r{font-family:var(--serif);font-size:20px;color:var(--indigo)}
-:root[data-theme=dark] .le.div .r{color:#9aa6e6}
-.le.div.scene .r{font-size:17px;color:var(--ink)}
-.le.div .h{font-size:14px}
+.le.div{padding-top:6px;margin-top:18px}
+.le.div.scene{border-top:1px solid var(--rule);padding-top:14px}
+#log>.le.div:first-child{border-top:0;margin-top:4px}
+.le.div .r{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--indigo);margin:0;white-space:normal}
+.le.div.scene .r{color:var(--ink)}
+.le.div .h{font-size:14px;color:var(--faded);font-style:italic}
+:root[data-theme=dark] .le.div:not(.scene) .r{color:#9aa6e6}
 .noteform{border-top:1px solid var(--rule);padding:8px 16px;background:var(--paper);display:flex;gap:8px;align-items:flex-end;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 .noteform textarea{min-height:76px;height:76px;max-height:40vh;resize:none;overflow-y:auto}
 
@@ -337,7 +338,7 @@ details.item[open]>summary::before{content:"▾"}
 
 <script>
 'use strict';
-const VER=10;
+const VER=11;
 
 /* ================================================================
    TABLES — edit wording here. Each list is in die order (1 first).
@@ -656,22 +657,24 @@ function renderInsp(){
   :`<button class="b" data-dr="${esc(S.set.insp)}" style="grid-column:1/-1">Draw a card</button>`;
 }
 function entryHTML(e){
- if(e.k==='session'||e.k==='scene')return`<div class="le div ${e.k}" data-e="${e.id}"><div class="r">${esc(e.r)}</div>${e.h?`<div class="h">${esc(e.h)}</div>`:''}${e.note?`<div class="nt">${esc(e.note)}</div>`:''}<div class="acts">${acts(e)}</div></div>`;
+ const nt=e.note?`<p class="nt">${esc(e.note)}</p>`:'';
+ if(e.k==='session'||e.k==='scene')return`<div class="le div ${e.k}" data-e="${e.id}"><h3 class="r">${esc(e.r)}</h3>${e.h?`<div class="h">${esc(e.h)}</div>`:''}${nt}<div class="acts">${acts(e)}</div></div>`;
+ if(e.k==='note')return`<div class="le note" data-e="${e.id}"><p class="r">${esc(e.r)}</p><div class="acts">${acts(e)}</div></div>`;
  const img=e.card?cardUrl(e.card):null;
- return`<div class="le${e.k==='note'?' note':''}" data-e="${e.id}">${e.h?`<div class="h">${esc(e.h)}</div>`:''}
- <div><span class="r ${e.tone||''}">${esc(e.r)}</span>${e.dice?`<span class="dice">${esc(e.dice)}</span>`:''}${e.phys?'<span class="phys" title="Rolled with your own dice">●</span>':''}</div>
- ${e.d?`<div class="d">${esc(e.d).replace(/\n/g,'<br>')}</div>`:''}${img?`<img class="th" src="${img}" alt="${esc(e.r)}">`:''}
- ${e.note?`<div class="nt">${esc(e.note)}</div>`:''}<div class="acts">${acts(e)}</div></div>`}
-const acts=e=>`<button class="b tiny ghost" data-ln="${e.id}" title="${e.k==='note'?'Edit this note':'Add or edit a note'}">${e.k==='note'?'Edit':e.note?'Edit note':'Note'}</button><button class="b tiny ghost" data-ld="${e.id}" title="Delete entry">×</button>`;
+ return`<div class="le roll" data-e="${e.id}"><div class="mech">${e.h?`<span class="h">${esc(e.h)}</span><span class="ar">→</span>`:''}<b class="r ${e.tone||''}">${esc(e.r)}</b>${e.dice?`<span class="dice">${esc(e.dice)}</span>`:''}${e.phys?'<span class="phys" title="Rolled with your own dice">●</span>':''}
+ ${e.d?`<div class="d">${esc(e.d).replace(/\n/g,'<br>')}</div>`:''}${img?`<img class="th" src="${img}" alt="${esc(e.r)}">`:''}</div>${nt}<div class="acts">${acts(e)}</div></div>`}
+const acts=e=>`<button class="b tiny ghost" data-ln="${e.id}" title="${e.k==='note'?'Edit this text':'Write about this'}">${e.k==='note'?'Edit':e.note?'Edit text':'Write'}</button><button class="b tiny ghost" data-ld="${e.id}" title="Delete">×</button>`;
 function renderLog(scroll){const L=$('log');const near=L.scrollHeight-L.scrollTop-L.clientHeight<120;
  L.innerHTML=C.log.map(entryHTML).join('');if(scroll||near)L.scrollTop=L.scrollHeight}
 
-let rt='lists',lsub='threads',npcTab='A';
+let rt='lists',lsub='threads',npcTab='A',tsub='clocks';
+function trackersHTML(){const[ck,tr]=clocksHTML().split('<!--tracks-->');
+ return`<div class="tabs sub">${[['clocks','Clocks'],['tracks','Tracks'],['factions','Factions']].map(([k,t])=>`<button data-tsub="${k}" aria-selected="${tsub===k}">${t}</button>`).join('')}</div>`+(tsub==='clocks'?ck:tsub==='tracks'?tr:factionsHTML())}
 function renderRef(){
  document.querySelectorAll('[data-rt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.rt===rt));
  const B=$('rbody');const fo=document.activeElement&&B.contains(document.activeElement)?document.activeElement:null;
  const fk=fo&&fo.dataset.f?`[data-l="${fo.dataset.l}"][data-i="${fo.dataset.i}"][data-f="${fo.dataset.f}"]`:null;
- B.innerHTML=rt==='lists'?listsHTML():rt==='trackers'?clocksHTML()+factionsHTML():rt==='notes'?notesHTML():decksHTML();
+ B.innerHTML=rt==='lists'?listsHTML():rt==='trackers'?trackersHTML():rt==='notes'?notesHTML():decksHTML();
  growAll(B);if(fk){const n=B.querySelector(fk);if(n)n.focus()}
 }
 const fld=(l,i,f,v,ph,cls)=>`<input type="text" data-l="${l}" data-i="${i}" data-f="${f}" value="${esc(v)}" placeholder="${esc(ph)}" class="${cls||''}" autocomplete="off">`;
@@ -731,7 +734,7 @@ function clocksHTML(){
  ${C.clocks.length?C.clocks.map(c=>`<div class="item" data-ck="${c.id}"><div class="row top2">${fld('clocks',c.id,'name',c.name,'What is coming?','nm grow')}
   <select data-l="clocks" data-i="${c.id}" data-f="size" data-num style="width:76px">${[4,6,8].map(n=>`<option ${c.size===n?'selected':''}>${n}</option>`).join('')}</select><button class="b tiny ghost dng" data-del="clocks:${c.id}">×</button></div>
   ${segs(c.size,c.filled,'data-cs')}${c.filled>=c.size?'<span class="full">Full: the threat has arrived.</span>':''}</div>`).join(''):'<p class="empty">Four segments for something close, eight for something distant.</p>'}
- <div class="sec-h"><h3>Progress tracks</h3><span class="sp grow"></span><button class="b tiny pri" data-add="tracks">Add</button></div>
+<!--tracks--> <div class="sec-h"><h3>Progress tracks</h3><span class="sp grow"></span><button class="b tiny pri" data-add="tracks">Add</button></div>
  ${C.tracks.length?C.tracks.map(t=>{const g=trackOdds(t);return`<div class="item" data-tk="${t.id}"><div class="row top2">${fld('tracks',t.id,'name',t.name,'What is being built?','nm grow')}<button class="b tiny ghost dng" data-del="tracks:${t.id}">×</button></div>
   <div class="row" style="margin-top:6px"><select data-l="tracks" data-i="${t.id}" data-f="diff" style="width:auto">${Object.entries(DIFF).map(([k,d])=>`<option value="${k}" ${t.diff===k?'selected':''}>${d.t} (${d.v===.5?'½':d.v} per step)</option>`).join('')}</select>
   <span class="mu sm">${t.boxes%1?t.boxes.toFixed(1):t.boxes}/10</span></div>
@@ -823,6 +826,7 @@ $('rbody').addEventListener('submit',e=>{const f=e.target.closest('[data-ra]');i
 $('rbody').addEventListener('click',async e=>{const b=e.target.closest('button,img');if(!b)return;const ds=b.dataset;
  if(b.tagName==='IMG'){lightbox(b.src,b.alt);return}
  if(ds.ls){lsub=ds.ls;renderRef();return}
+ if(ds.tsub){tsub=ds.tsub;renderRef();return}
  if(ds.ed){editSet.has(ds.ed)?editSet.delete(ds.ed):editSet.add(ds.ed);openSet.add(ds.ed);renderRef();return}
  if(ds.nt){npcTab=ds.nt;renderRef();return}
  if(ds.add){const it=LISTS[ds.add]();C[ds.add].push(it);if(ds.add.startsWith('npcs')||['places','factions','notes'].includes(ds.add)){openSet.add(it.id);editSet.add(it.id)}save();renderRef();
@@ -904,11 +908,12 @@ $('expLog').addEventListener('click',exportLogDlg);
 /* ================= markdown export ================= */
 function toMD(entries,title){const L=[`# ${title}`,''];
  for(const e of entries){
-  if(e.k==='session'){L.push('',`# ${e.r}`+(e.h?` (${e.h})`:''),'');if(e.note)L.push(`*${e.note}*`,'');continue}
-  if(e.k==='scene'){L.push('',`## ${e.r}`+(e.h?` · ${e.h}`:''),'');if(e.note)L.push(`*${e.note}*`,'');continue}
+  if(e.k==='session'){L.push('',`# ${e.r}`+(e.h?` (${e.h})`:''),'');if(e.note)L.push(e.note,'');continue}
+  if(e.k==='scene'){L.push('',`## ${e.r}`,'');if(e.h)L.push(`*${e.h}*`,'');if(e.note)L.push(e.note,'');continue}
   if(e.k==='note'){L.push('',e.r,'');continue}
-  let s=`- ${e.h?e.h+': ':''}**${e.r}**${e.dice?` (${e.dice}${e.phys?', my dice':''})`:''}`;L.push(s);
-  if(e.d)e.d.split('\n').forEach(x=>x&&L.push(`  - ${x}`));if(e.note)L.push('',e.note,'')}
+  L.push(`> ${e.h?e.h+' → ':''}**${e.r}**${e.dice?` (${e.dice}${e.phys?', my dice':''})`:''}`);
+  if(e.d)e.d.split('\n').forEach(x=>x&&L.push(`> ${x}`));
+  L.push('');if(e.note)L.push(e.note,'')}
  return L.join('\n').replace(/\n{3,}/g,'\n\n')+'\n'}
 function exportLogDlg(){const D=$('dlg'),sc=C.log.map((e,i)=>[e,i]).filter(([e])=>e.k==='scene');
  D.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>Export log as Markdown</h2><p class="mu sm">Download a report of your play, or copy it to paste anywhere.</p>
