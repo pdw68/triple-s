@@ -118,6 +118,7 @@ textarea.mdedit{font-family:var(--mono);font-size:13.5px;min-height:160px}
 /* log */
 .loghead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--rule);background:var(--paper)}
 .loghead h2{font-size:20px}
+#chapBan{margin:10px 16px 0;padding:6px 12px;border-radius:6px;background:var(--sel);font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #banner{margin:10px 16px 0;padding:8px 12px;border-left:4px solid var(--brass);background:var(--hi);border-radius:6px;font-size:15px}
 #log{flex:1;overflow-y:auto;padding:8px 16px 16px}
 #log:empty::before{content:"Rolls, draws and notes will appear here.";color:var(--faded);display:block;padding:20px 0}
@@ -140,6 +141,8 @@ textarea.mdedit{font-family:var(--mono);font-size:13.5px;min-height:160px}
 #log>.le.div:first-child{border-top:0;margin-top:4px}
 .le.div .r{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--indigo);margin:0;white-space:normal}
 .le.div.scene .r{color:var(--ink)}
+.le.div.session h3.r{cursor:pointer}.le.div.session h3.r:hover{text-decoration:underline dotted}
+.le.div.session .nt{font-style:italic;color:var(--faded)}
 .le.div .h{font-size:14px;color:var(--faded);font-style:italic}
 :root[data-theme=dark] .le.div:not(.scene) .r{color:#9aa6e6}
 .noteform{border-top:1px solid var(--rule);padding:8px 16px;background:var(--paper);display:flex;gap:8px;align-items:flex-end;padding-bottom:max(8px,env(safe-area-inset-bottom))}
@@ -233,6 +236,12 @@ details.item[open]>summary::before{content:"▾"}
  html.short{background:var(--paper)}
  html.short .dash{height:calc(100% - var(--toph,54px) - 58px)}
  html.short #tabbar{height:58px;padding-bottom:0}
+ html.kb body{height:var(--vvh);top:var(--vvt);bottom:auto}
+ html.kb #tabbar{display:none}
+ #sessT{display:none}
+ html.kb .dash{height:100%;padding-top:env(safe-area-inset-top)}
+ html.kb .top{display:none}
+ html.kbe .noteform{display:none}
 }
 @media (max-width:999px) and (min-width:600px){.dash>.col{padding-left:max(14px,8vw);padding-right:max(14px,8vw)}}
 </style></head><body>
@@ -298,9 +307,13 @@ details.item[open]>summary::before{content:"▾"}
 <!-- LOG -->
 <section class="col" id="logcol" aria-label="Log">
  <div class="loghead">
-  <h2 id="sessT">Log</h2><span class="sp"></span>
-  <button class="b tiny" id="expLog">Export log</button>
+  <h2 id="sessT">Log</h2>
+  <label class="vh" for="chapSel">Chapter</label><select id="chapSel" style="width:auto;max-width:220px;min-height:32px;padding:2px 8px"></select>
+  <span class="sp"></span>
+  <button class="b tiny" id="newChap">New chapter</button>
+  <button class="b tiny" id="expLog">Export</button>
  </div>
+ <div id="chapBan" hidden></div>
  <div id="banner" hidden></div>
  <div id="log" role="log"></div>
  <form class="noteform" id="noteF">
@@ -338,7 +351,7 @@ details.item[open]>summary::before{content:"▾"}
 
 <script>
 'use strict';
-const VER=11;
+const VER=12;
 
 /* ================================================================
    TABLES — edit wording here. Each list is in die order (1 first).
@@ -384,7 +397,8 @@ const DIFF={easy:{t:'Easy',v:3},normal:{t:'Normal',v:2},hard:{t:'Hard',v:1},grea
 /* ================= helpers ================= */
 const $=id=>document.getElementById(id);
 const touch=matchMedia('(hover:none)').matches;
-function grow(t,max){t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,max||innerHeight*.4)+'px'}
+function grow(t,max){const sc=t.closest('#log,.col,.box'),st=sc?sc.scrollTop:0;t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,max||innerHeight*.4)+'px';if(sc)sc.scrollTop=st}
+function caretVisible(t){const L=t.closest('#log');if(!L)return;const r=t.getBoundingClientRect(),lr=L.getBoundingClientRect();if(r.bottom>lr.bottom-8)L.scrollTop+=r.bottom-lr.bottom+16;else if(r.top<lr.top)L.scrollTop-=lr.top-r.top+8}
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -479,7 +493,7 @@ function show(it){batch.push(it);const R=$('res');
 }
 $('res').addEventListener('click',e=>{const b=e.target.closest('[data-rb]');if(b){const[i,j]=b.dataset.rb.split(':').map(Number);const f=batch[i]&&batch[i].btns&&batch[i].btns[j];if(f)f.fn();return}
  const im=e.target.closest('img');if(im)lightbox(im.src,im.alt)});
-function log(e,quiet,btns){const img=e.img;delete e.img;e.id=uid();e.t=Date.now();if(e.dice&&S.set.dice==='mine')e.phys=true;C.log.push(e);save();renderLog(true);if(!quiet)show(Object.assign({},e,{img,btns}));return e}
+function log(e,quiet,btns){const img=e.img;delete e.img;logView='cur';e.id=uid();e.t=Date.now();if(e.dice&&S.set.dice==='mine')e.phys=true;C.log.push(e);save();renderLog(true);if(!quiet)show(Object.assign({},e,{img,btns}));return e}
 
 /* ================= oracle ================= */
 async function oracle(g,q,pre){
@@ -663,10 +677,32 @@ function entryHTML(e){
  const img=e.card?cardUrl(e.card):null;
  return`<div class="le roll" data-e="${e.id}"><div class="mech">${e.h?`<span class="h">${esc(e.h)}</span><span class="ar">→</span>`:''}<b class="r ${e.tone||''}">${esc(e.r)}</b>${e.dice?`<span class="dice">${esc(e.dice)}</span>`:''}${e.phys?'<span class="phys" title="Rolled with your own dice">●</span>':''}
  ${e.d?`<div class="d">${esc(e.d).replace(/\n/g,'<br>')}</div>`:''}${img?`<img class="th" src="${img}" alt="${esc(e.r)}">`:''}</div>${nt}<div class="acts">${acts(e)}</div></div>`}
-const acts=e=>`<button class="b tiny ghost" data-ln="${e.id}" title="${e.k==='note'?'Edit this text':'Write about this'}">${e.k==='note'?'Edit':e.note?'Edit text':'Write'}</button><button class="b tiny ghost" data-ld="${e.id}" title="Delete">×</button>`;
-function renderLog(scroll){const L=$('log');const near=L.scrollHeight-L.scrollTop-L.clientHeight<120;
- L.innerHTML=C.log.map(entryHTML).join('');if(scroll||near)L.scrollTop=L.scrollHeight}
-
+const acts=e=>`<button class="b tiny ghost" data-ln="${e.id}" title="${e.k==='note'?'Edit this text':e.k==='session'?'Chapter summary':'Write about this'}">${e.k==='note'?'Edit':e.k==='session'?(e.note?'Edit summary':'Summary'):e.note?'Edit text':'Write'}</button><button class="b tiny ghost" data-ld="${e.id}" title="Delete">×</button>`;
+// Chapters are 'session' entries in the log (old Session dividers become chapters). logView: 'cur', 'all' or a chapter id.
+let logView='cur';
+const chapters=()=>C.log.map((e,i)=>[e,i]).filter(([e])=>e.k==='session');
+function chapterRange(id){const ch=chapters();if(!ch.length||id==='all')return[0,C.log.length];
+ let k=id==='cur'?ch.length-1:ch.findIndex(([e])=>e.id===id);if(k<0)k=ch.length-1;
+ const start=k===0?0:ch[k][1],end=k+1<ch.length?ch[k+1][1]:C.log.length;return[start,end]}
+function renderChapters(){const ch=chapters(),sel=$('chapSel');sel.hidden=!ch.length;$('chapBan').hidden=true;if(!ch.length)return;
+ const curId=ch[ch.length-1][0].id;if(logView!=='cur'&&logView!=='all'&&!ch.some(([e])=>e.id===logView))logView='cur';
+ sel.innerHTML=ch.map(([e])=>`<option value="${e.id===curId?'cur':e.id}">${esc(e.r)}${e.id===curId?' (current)':''}</option>`).join('')+'<option value="all">All chapters</option>';
+ sel.value=logView===curId?'cur':logView;
+ if(logView!=='cur'){const b=$('chapBan');b.hidden=false;b.innerHTML=`<span>Reading ${logView==='all'?'all chapters':'<b>'+esc((C.log.find(x=>x.id===logView)||{}).r)+'</b>'}. New entries go to <b>${esc(ch[ch.length-1][0].r)}</b>.</span><button class="b tiny" data-cur>Back to current</button>`}}
+function renderLog(scroll){const L=$('log');const near=L.scrollHeight-L.scrollTop-L.clientHeight<120;renderChapters();
+ const[a,b]=chapterRange(logView);L.innerHTML=C.log.slice(a,b).map(entryHTML).join('');if(scroll||near)L.scrollTop=L.scrollHeight}
+function newChapterDlg(){const D=$('dlg'),n=chapters().length||1;
+ D.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>New chapter</h2>
+ <p class="mu sm">${chapters().length?'':'Everything so far becomes Chapter 1. '}The log will show just the new chapter; earlier ones stay a tap away in the chapter list.</p>
+ <label class="l" for="chT">Title</label><input type="text" id="chT" value="Chapter ${n+1}">
+ <label class="l" for="chS">Previously… (optional summary, shown at the top of the chapter)</label><textarea id="chS" rows="4" placeholder="What has happened so far, and where things stand"></textarea>
+ <div class="foot"><button class="b" data-x>Cancel</button><button class="b pri" data-ok>Start chapter</button></div></div>`;D.hidden=false;$('chT').select();
+ D.onclick=e=>{if(e.target===D||e.target.closest('[data-x]')){D.hidden=true;return}if(!e.target.closest('[data-ok]'))return;
+  if(!chapters().length)C.log.unshift({id:uid(),t:C.log.length?C.log[0].t-1:Date.now(),k:'session',r:'Chapter 1',h:''});
+  const t=$('chT').value.trim()||`Chapter ${n+1}`;logView='cur';log({k:'session',r:t,h:new Date().toLocaleDateString(),note:$('chS').value.trim()},true);D.hidden=true;showTab('logcol')}}
+$('newChap').addEventListener('click',newChapterDlg);
+$('chapSel').addEventListener('change',e=>{logView=e.target.value;renderLog(logView==='cur');if(logView!=='cur')$('log').scrollTop=0});
+$('chapBan').addEventListener('click',e=>{if(e.target.closest('[data-cur]')){logView='cur';renderLog(true)}});
 let rt='lists',lsub='threads',npcTab='A',tsub='clocks';
 function trackersHTML(){const[ck,tr]=clocksHTML().split('<!--tracks-->');
  return`<div class="tabs sub">${[['clocks','Clocks'],['tracks','Tracks'],['factions','Factions']].map(([k,t])=>`<button data-tsub="${k}" aria-selected="${tsub===k}">${t}</button>`).join('')}</div>`+(tsub==='clocks'?ck:tsub==='tracks'?tr:factionsHTML())}
@@ -887,14 +923,15 @@ function editEntry(id){const en=C.log.find(x=>x.id===id),row=$('log').querySelec
  ta.placeholder=touch?'Note (tap outside to save)':'Note (Enter saves, Shift+Enter new line, Esc cancels)';
  const old=field==='r'?row.querySelector('.r'):row.querySelector('.nt');
  if(old)old.replaceWith(ta);else{const a=row.querySelector('.acts');row.insertBefore(ta,a)}
- grow(ta);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.scrollIntoView({block:'nearest'});
+ grow(ta);ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length);caretVisible(ta);setTimeout(()=>caretVisible(ta),350);
  let done=false;const fin=ok=>{if(done)return;done=true;const v=ta.value.trim();
   if(ok&&(field==='note'||v)){en[field]=v;save()}
   const tmp=document.createElement('div');tmp.innerHTML=entryHTML(en);row.replaceWith(tmp.firstElementChild)};
- ta.addEventListener('input',()=>{grow(ta);ta.scrollIntoView({block:'nearest'})});
+ ta.addEventListener('input',()=>{grow(ta);if(ta.selectionEnd>=ta.value.length-1)caretVisible(ta)});
  ta.addEventListener('keydown',k=>{if(k.key==='Escape'){k.preventDefault();fin(false)}else if(k.key==='Enter'&&!k.shiftKey&&!touch){k.preventDefault();fin(true)}});
  ta.addEventListener('blur',()=>fin(true))}
 $('log').addEventListener('click',e=>{
+ const ch=e.target.closest('.le.div.session h3.r');if(ch){const en=C.log.find(x=>x.id===ch.closest('.le').dataset.e),t=prompt('Chapter title',en.r);if(t&&t.trim()){en.r=t.trim();save();renderLog()}return}
  const tx=e.target.closest('.nt,.le.note .r');if(tx){editEntry(tx.closest('.le').dataset.e);return}
  const b=e.target.closest('button,img');if(!b)return;
  if(b.tagName==='IMG'){lightbox(b.src,b.alt);return}
@@ -908,23 +945,28 @@ $('expLog').addEventListener('click',exportLogDlg);
 /* ================= markdown export ================= */
 function toMD(entries,title){const L=[`# ${title}`,''];
  for(const e of entries){
-  if(e.k==='session'){L.push('',`# ${e.r}`+(e.h?` (${e.h})`:''),'');if(e.note)L.push(e.note,'');continue}
+  if(e.k==='session'){L.push('',`# ${e.r}`,'');if(e.note)L.push(`*Previously: ${e.note.replace(/\n+/g,' ')}*`,'');continue}
   if(e.k==='scene'){L.push('',`## ${e.r}`,'');if(e.h)L.push(`*${e.h}*`,'');if(e.note)L.push(e.note,'');continue}
   if(e.k==='note'){L.push('',e.r,'');continue}
   L.push(`> ${e.h?e.h+' → ':''}**${e.r}**${e.dice?` (${e.dice}${e.phys?', my dice':''})`:''}`);
   if(e.d)e.d.split('\n').forEach(x=>x&&L.push(`> ${x}`));
   L.push('');if(e.note)L.push(e.note,'')}
  return L.join('\n').replace(/\n{3,}/g,'\n\n')+'\n'}
-function exportLogDlg(){const D=$('dlg'),sc=C.log.map((e,i)=>[e,i]).filter(([e])=>e.k==='scene');
+function exportLogDlg(){const D=$('dlg'),sc=C.log.map((e,i)=>[e,i]).filter(([e])=>e.k==='scene'),ch=chapters();
  D.innerHTML=`<div class="box" role="dialog" aria-modal="true"><h2>Export log as Markdown</h2><p class="mu sm">Download a report of your play, or copy it to paste anywhere.</p>
- <label class="l" for="exFrom">Starting from</label><select id="exFrom"><option value="0">The beginning</option>${sc.slice().reverse().map(([e,i])=>`<option value="${i}">${esc(e.r)}${e.h?' · '+esc(e.h.replace(/^Predicted: /,'')).slice(0,60):''}</option>`).join('')}</select>
+ <label class="l" for="exFrom">What to export</label><select id="exFrom"><option value="all">Everything</option>
+ ${ch.length?`<optgroup label="Chapter">${ch.slice().reverse().map(([e])=>`<option value="c:${e.id}">${esc(e.r)}</option>`).join('')}</optgroup>`:''}
+ ${sc.length?`<optgroup label="From a scene to the end">${sc.slice().reverse().map(([e,i])=>`<option value="s:${i}">${esc(e.r)}${e.h?' · '+esc(e.h.replace(/^Predicted: /,'')).slice(0,50):''}</option>`).join('')}</optgroup>`:''}</select>
  <div class="foot" style="justify-content:flex-start"><button class="b pri" data-m="d">Download</button><button class="b" data-m="c">Copy</button></div>
  <div class="foot"><button class="b" data-x>Close</button></div></div>`;D.hidden=false;
+ if(ch.length&&logView!=='all')$('exFrom').value='c:'+(logView==='cur'?ch[ch.length-1][0].id:logView);
  D.onclick=async e=>{if(e.target===D||e.target.closest('[data-x]')){D.hidden=true;return}const b=e.target.closest('[data-m]');if(!b)return;
-  const from=+$('exFrom').value,part=C.log.slice(from),first=from?C.log[from].r:'',title=C.name+(first?` · from ${first}`:'');
-  const nm=C.name.replace(/[^\w\- ]+/g,'').trim()||'Campaign',md=toMD(part,title);
+  const v=$('exFrom').value;let part=C.log,label='';
+  if(v.startsWith('c:')){const[a,z]=chapterRange(v.slice(2));part=C.log.slice(a,z);label=(C.log.find(x=>x.id===v.slice(2))||{}).r||''}
+  else if(v.startsWith('s:')){const i=+v.slice(2);part=C.log.slice(i);label='from '+C.log[i].r}
+  const title=C.name+(label?` · ${label}`:''),nm=C.name.replace(/[^\w\- ]+/g,'').trim()||'Campaign',md=toMD(part,title);
   if(b.dataset.m==='c'){try{await navigator.clipboard.writeText(md);toast('Copied')}catch(err){toast('Copy failed; use Download instead')}return}
-  download(md,`${nm}${first?' from '+first:''} ${today()}.md`,'text/markdown');D.hidden=true}}
+  download(md,`${nm}${label?' '+label.replace(/[^\w\- ]+/g,''):''} ${today()}.md`,'text/markdown');D.hidden=true}}
 function download(text,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 /* ================= campaigns, backups, settings ================= */
@@ -1085,9 +1127,16 @@ $('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');i
 // iOS paints nothing in that gap except the page background, so instead keep the tab bar at the
 // bottom of the area iOS gives us, drop its home-indicator padding, and colour the gap to match the bar.
 // The page itself (body, pinned to the visible area) tells us how tall that area really is; innerHeight may not.
-function fitScreen(){const de=document.documentElement;let short=false;
+function fitScreen(){const de=document.documentElement;if(de.classList.contains('kb'))return;let short=false;
  if(navigator.standalone){const land=innerWidth>innerHeight,sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),g=sh-document.body.getBoundingClientRect().height;short=g>8&&g<140}
  de.classList.toggle('short',short);de.style.setProperty('--toph',$('top').offsetHeight+'px')}
+// On-screen keyboard (iPhone): size the app to the part of the screen the keyboard leaves visible.
+function fitKeyboard(){const vv=window.visualViewport,de=document.documentElement;if(!vv||innerWidth>=1000)return;
+ const open=vv.height<innerHeight-120&&/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+ de.classList.toggle('kb',open);de.classList.toggle('kbe',open&&document.activeElement.classList.contains('ned'));de.style.setProperty('--vvh',vv.height+'px');de.style.setProperty('--vvt',vv.offsetTop+'px');
+ if(open){const a=document.activeElement;if(a&&a.classList.contains('ned'))setTimeout(()=>caretVisible(a),50)}else fitScreen()}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitKeyboard);visualViewport.addEventListener('scroll',fitKeyboard)}
+document.addEventListener('focusout',()=>setTimeout(fitKeyboard,100));
 addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>setTimeout(fitScreen,300));fitScreen();
 
 /* ================= offline + updates ================= */
