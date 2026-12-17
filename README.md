@@ -2,6 +2,8 @@
 
 **Open the app: <https://pdw68.github.io/triple-s/>**
 
+Version 1.0
+
 A play aid for solo roleplaying with the Triple-S procedure: Yes/No and How oracles,
 the Twist Die, Tension and the Scene Test, twists, spark tables, card decks, lists,
 clocks, progress tracks, factions, and a session log that exports as Markdown.
